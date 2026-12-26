@@ -252,7 +252,6 @@
     border: 2px solid #8A392F;
     background: var(--wash-cinnabar);
     color: #FFF9F2;
-    box-shadow: none;
     transform: translateY(-50%) rotate(-6deg);
   }
   .side-stamp.left { left: 8px; }
@@ -325,9 +324,15 @@
     animation: boatFloat 1.5s ease-in-out infinite;
     z-index: 6;
   }
+  .boat-marker.ping { animation: boatPing 0.75s ease-out 2; }
   @keyframes boatFloat {
     0%, 100% { transform: translate(-50%, 0) rotate(-2deg); }
     50% { transform: translate(-50%, -4px) rotate(2deg); }
+  }
+  @keyframes boatPing {
+    0% { transform: translate(-50%, 0) scale(1); }
+    45% { transform: translate(-50%, -10px) scale(1.18); }
+    100% { transform: translate(-50%, 0) scale(1); }
   }
 
   @keyframes inkPulse {
@@ -360,6 +365,29 @@
     font-weight: 700;
     z-index: 4;
   }
+
+  /* 一鍵回到目前所在地懸浮按鈕 */
+  .locate-fab {
+    position: fixed;
+    right: max(16px, calc(50% - 224px));
+    bottom: calc(20px + env(safe-area-inset-bottom));
+    z-index: 20;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 9px 14px;
+    border-radius: 999px;
+    border: 2px solid var(--ink);
+    background: var(--wash-cinnabar);
+    color: #FFF9F2;
+    font-family: 'Noto Serif TC', serif;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: transform 0.12s ease, opacity 0.2s ease;
+  }
+  .locate-fab:active { transform: scale(0.93); }
+  .locate-fab.hidden { opacity: 0; pointer-events: none; }
 
   /* ================= 遊戲視圖（直向） ================= */
   .game-header {
@@ -651,6 +679,11 @@
   <main class="map-scroll" id="map-scroll">
     <div class="road-stage" id="road-stage"></div>
   </main>
+
+  <button id="btn-locate" class="locate-fab" type="button" title="回到目前所在關卡">
+    <span>⛵</span>
+    <span id="locate-label">第 1 關</span>
+  </button>
 </section>
 
 <!-- 遊戲主頁（直向） -->
@@ -943,6 +976,7 @@
   const zoneTabs = document.getElementById('zone-tabs'), mapScroll = document.getElementById('map-scroll');
   const roadStage = document.getElementById('road-stage'), totalStarsEl = document.getElementById('total-stars');
   const dailyDot = document.getElementById('daily-dot');
+  const btnLocate = document.getElementById('btn-locate'), locateLabel = document.getElementById('locate-label');
   const boardEl = document.getElementById('board'), numpadEl = document.getElementById('numpad');
   const hudLevel = document.getElementById('hud-level'), hudZone = document.getElementById('hud-zone');
   const hudStars = document.getElementById('hud-stars'), hudTime = document.getElementById('hud-time'), hudErr = document.getElementById('hud-err');
@@ -953,12 +987,30 @@
   const atlasModal = document.getElementById('atlas-modal');
   const btnSoundMap = document.getElementById('btn-sound-map'), btnSoundGame = document.getElementById('btn-sound-game');
 
+  let latestCoords = {};
+
   function updateSoundIcons() {
     const icon = save.sound ? '🔊' : '🔇';
     btnSoundMap.textContent = icon; btnSoundGame.textContent = icon;
   }
   function toggleSound() { save.sound = !save.sound; persistSave(); updateSoundIcons(); if (save.sound) sfxTap(); }
   btnSoundMap.onclick = toggleSound; btnSoundGame.onclick = toggleSound;
+
+  function scrollToCurrentLocation(smooth = true) {
+    const markerLv = Math.min(100, Math.max(1, save.lastPlayed || save.unlocked));
+    const pt = latestCoords[markerLv];
+    if (!pt) return;
+    const targetY = Math.max(0, pt.y - mapScroll.clientHeight * 0.62);
+    mapScroll.scrollTo({ top: targetY, behavior: smooth ? 'smooth' : 'auto' });
+
+    const boat = roadStage.querySelector('.boat-marker');
+    if (boat) {
+      boat.classList.remove('ping');
+      void boat.offsetWidth;
+      boat.classList.add('ping');
+    }
+  }
+  btnLocate.onclick = () => { sfxTap(); scrollToCurrentLocation(true); };
 
   // ===== 圖鑑彈窗 =====
   function openAtlas(focusStampId = null) {
@@ -1007,6 +1059,7 @@
   // ===== 渲染榮耀之路 100 關地圖 =====
   function renderMap() {
     updateSoundIcons();
+    btnLocate.classList.remove('hidden');
     const total = Object.values(save.stars).reduce((a, b) => a + b, 0);
     totalStarsEl.textContent = total;
     const todayKey = getTodayKey();
@@ -1090,7 +1143,9 @@
       roadStage.appendChild(btn);
     }
 
-    mapScroll.scrollTop = Math.max(0, coords[markerLv].y - mapScroll.clientHeight * 0.62);
+    latestCoords = coords;
+    locateLabel.textContent = `第 ${markerLv} 關`;
+    scrollToCurrentLocation(false);
   }
 
   document.getElementById('btn-daily-top').onclick = () => { sfxTap(); startLevel(0); };
@@ -1104,6 +1159,7 @@
     curLevel = lv;
     isDaily = lv === 0;
     usedHint = false;
+    btnLocate.classList.add('hidden');
 
     if (isDaily) {
       const tk = getTodayKey();
