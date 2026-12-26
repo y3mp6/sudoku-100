@@ -1,1496 +1,1256 @@
 <!DOCTYPE html>
 <html lang="zh-Hant">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>淨心數獨 - 100關闖關版</title>
-  <script src="https://cdn.tailwindcss.com"></script>
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet" />
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+<title>墨韻童話數獨 · 100關</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Klee+One:wght@400;600&family=Noto+Serif+TC:wght@500;700&display=swap" rel="stylesheet" />
+<style>
+  :root {
+    --paper: #F7F1E3;
+    --paper-deep: #EFE5CE;
+    --paper-card: #FCF8EF;
+    --ink: #2C2621;
+    --ink-soft: #6B5F52;
+    --ink-faint: rgba(44, 38, 33, 0.16);
+    --wash-jade: #8AB39F;
+    --wash-jade-soft: #DFECE5;
+    --wash-mist: #8DA9BC;
+    --wash-mist-soft: #E1EAEF;
+    --wash-plum: #A98FA8;
+    --wash-plum-soft: #EEE5EE;
+    --wash-ochre: #C9986B;
+    --wash-ochre-soft: #F4E6D6;
+    --wash-cinnabar: #B85C50;
+    --wash-cinnabar-soft: #F3DFDC;
+    --gold: #C8963E;
+    --err: #B8423E;
+    --ok: #3B7A62;
+  }
 
-  <style>
-    :root {
-      --bg-page: #f4f7fb;
-      --bg-card: #ffffff;
-      --bg-subtle: #eaf0f7;
-      --text-main: #1e293b;
-      --text-muted: #64748b;
-      --border-grid: #1e293b;
-      --border-cell: #cbd5e1;
-      --cell-selected: #bfdbfe;
-      --cell-related: #e8f0fe;
-      --cell-same-num: #dbeafe;
-      --cell-error-bg: #fee2e2;
-      --num-given: #0f172a;
-      --num-user: #2563eb;
-      --num-error: #dc2626;
-      --num-note: #64748b;
-      --accent: #2563eb;
-      --path-bg: #cbd5e1;
-      --path-done: #3b82f6;
-      --star-active: #f59e0b;
-      --star-empty: #cbd5e1;
-    }
+  * {
+    box-sizing: border-box;
+    -webkit-tap-highlight-color: transparent;
+    user-select: none;
+  }
 
-    html.dark {
-      --bg-page: #0f172a;
-      --bg-card: #1e293b;
-      --bg-subtle: #334155;
-      --text-main: #f1f5f9;
-      --text-muted: #94a3b8;
-      --border-grid: #94a3b8;
-      --border-cell: #334155;
-      --cell-selected: #1e40af;
-      --cell-related: #1e293b;
-      --cell-same-num: #1d4ed855;
-      --cell-error-bg: #7f1d1d66;
-      --num-given: #f8fafc;
-      --num-user: #60a5fa;
-      --num-error: #f87171;
-      --num-note: #94a3b8;
-      --accent: #3b82f6;
-      --path-bg: #334155;
-      --path-done: #60a5fa;
-      --star-active: #fbbf24;
-      --star-empty: #475569;
-    }
+  html, body {
+    margin: 0;
+    padding: 0;
+    width: 100%;
+    height: 100dvh;
+    overflow: hidden;
+    background-color: var(--paper);
+    color: var(--ink);
+    font-family: 'Klee One', 'Noto Serif TC', 'Hiragino Maru Gothic ProN', 'PingFang TC', serif;
+    /* 2D 宣紙水墨淡彩背景 */
+    background-image:
+      radial-gradient(ellipse 75% 45% at 15% 8%, rgba(138, 179, 159, 0.22), transparent 65%),
+      radial-gradient(ellipse 65% 40% at 88% 12%, rgba(141, 169, 188, 0.22), transparent 65%),
+      radial-gradient(ellipse 80% 50% at 50% 95%, rgba(201, 152, 107, 0.18), transparent 70%),
+      radial-gradient(rgba(44, 38, 33, 0.03) 1px, transparent 0);
+    background-size: 100% 100%, 100% 100%, 100% 100%, 18px 18px;
+  }
 
-    * {
-      box-sizing: border-box;
-      -webkit-tap-highlight-color: transparent;
-      user-select: none;
-    }
+  /* 統一 2D 手繪水墨邊框感 */
+  .ink-frame {
+    border: 2px solid var(--ink);
+    background: var(--paper-card);
+  }
 
-    html, body {
-      margin: 0;
-      padding: 0;
-      height: 100%;
-      width: 100%;
-      overflow: hidden;
-      background-color: var(--bg-page);
-      color: var(--text-main);
-      font-family: 'Inter', 'Noto Sans TC', sans-serif;
-      transition: background-color 0.25s ease, color 0.25s ease;
-    }
+  /* 視圖切換 */
+  .view {
+    position: absolute;
+    inset: 0;
+    display: none;
+    flex-direction: column;
+    max-width: 480px;
+    margin: 0 auto;
+    height: 100dvh;
+  }
+  .view.active { display: flex; }
 
-    .no-scrollbar::-webkit-scrollbar { display: none; }
-    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+  /* ================= 地圖視圖 ================= */
+  .map-header {
+    padding: calc(10px + env(safe-area-inset-top)) 14px 8px;
+    background: rgba(247, 241, 227, 0.94);
+    border-bottom: 1.5px solid var(--ink-faint);
+    z-index: 10;
+  }
+  .map-title-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .brand-title {
+    font-family: 'Noto Serif TC', serif;
+    font-size: 19px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .stamp {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 22px;
+    height: 22px;
+    background: var(--wash-cinnabar);
+    color: #FFF9F2;
+    font-size: 12px;
+    font-weight: 700;
+    border-radius: 4px;
+    border: 1.5px solid #8A392F;
+  }
+  .map-stats {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--ink-soft);
+  }
+  .star-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 3px 9px;
+    border: 1.5px solid var(--ink);
+    border-radius: 999px;
+    background: var(--paper-card);
+    color: var(--ink);
+    font-size: 12.5px;
+  }
+  .icon-btn {
+    width: 34px;
+    height: 34px;
+    border-radius: 10px;
+    border: 1.5px solid var(--ink);
+    background: var(--paper-card);
+    color: var(--ink);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 15px;
+    cursor: pointer;
+    transition: transform 0.08s ease;
+  }
+  .icon-btn:active { transform: scale(0.92); }
 
-    /* 地獄終局微光漸層背景 */
-    .hell-glow {
-      background: radial-gradient(circle at 50% 45%, rgba(220, 38, 38, 0.22), rgba(153, 27, 27, 0.08) 55%, transparent 80%);
-      pointer-events: none;
-    }
+  /* 五大繪本區域快速跳轉列 */
+  .zone-tabs {
+    display: flex;
+    gap: 6px;
+    margin-top: 8px;
+    overflow-x: auto;
+    scrollbar-width: none;
+    padding-bottom: 2px;
+  }
+  .zone-tabs::-webkit-scrollbar { display: none; }
+  .zone-tab {
+    flex: 0 0 auto;
+    padding: 4px 10px;
+    border-radius: 999px;
+    border: 1.5px solid var(--ink);
+    background: var(--paper-card);
+    color: var(--ink);
+    font-size: 12px;
+    font-family: inherit;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .zone-tab.z1 { background: var(--wash-jade-soft); }
+  .zone-tab.z2 { background: var(--wash-mist-soft); }
+  .zone-tab.z3 { background: var(--wash-plum-soft); }
+  .zone-tab.z4 { background: var(--wash-ochre-soft); }
+  .zone-tab.z5 { background: var(--wash-cinnabar-soft); }
 
-    /* 數獨棋盤 */
-    .sudoku-board {
-      display: grid;
-      grid-template-columns: repeat(9, 1fr);
-      grid-template-rows: repeat(9, 1fr);
-      width: 100%;
-      aspect-ratio: 1 / 1;
-      background-color: var(--bg-card);
-      border: 2.5px solid var(--border-grid);
-      border-radius: 14px;
-      overflow: hidden;
-      box-shadow: 0 10px 28px rgba(15, 23, 42, 0.1);
-    }
+  .map-scroll {
+    flex: 1;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+    padding: 16px 14px 48px;
+    position: relative;
+  }
+  .zone-section {
+    position: relative;
+    margin-bottom: 20px;
+    padding: 14px 10px 18px;
+    border-radius: 18px;
+    border: 1.5px solid var(--ink-faint);
+    overflow: hidden;
+  }
+  .zone-section.z1 { background: rgba(223, 236, 229, 0.55); }
+  .zone-section.z2 { background: rgba(225, 234, 239, 0.55); }
+  .zone-section.z3 { background: rgba(238, 229, 238, 0.55); }
+  .zone-section.z4 { background: rgba(244, 230, 214, 0.55); }
+  .zone-section.z5 { background: rgba(243, 223, 220, 0.58); }
 
-    .sudoku-cell {
-      position: relative;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      cursor: pointer;
-      border-right: 1px solid var(--border-cell);
-      border-bottom: 1px solid var(--border-cell);
-      font-size: clamp(1.1rem, 5.2vw, 1.6rem);
-      font-weight: 500;
-      transition: background-color 0.12s ease;
-    }
-    .sudoku-cell[data-col="2"], .sudoku-cell[data-col="5"] { border-right: 2px solid var(--border-grid); }
-    .sudoku-cell[data-row="2"], .sudoku-cell[data-row="5"] { border-bottom: 2px solid var(--border-grid); }
-    .sudoku-cell[data-col="8"] { border-right: none; }
-    .sudoku-cell[data-row="8"] { border-bottom: none; }
+  .zone-banner {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    padding: 0 6px 12px;
+    border-bottom: 1.5px dashed rgba(44, 38, 33, 0.22);
+    margin-bottom: 14px;
+  }
+  .zone-title {
+    font-family: 'Noto Serif TC', serif;
+    font-size: 16px;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+  }
+  .zone-sub {
+    font-size: 12px;
+    color: var(--ink-soft);
+  }
 
-    .cell-related { background-color: var(--cell-related); }
-    .cell-same-num { background-color: var(--cell-same-num); }
-    .cell-selected { background-color: var(--cell-selected) !important; }
-    .cell-error-bg { background-color: var(--cell-error-bg) !important; }
+  .nodes-grid {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 12px 6px;
+    position: relative;
+    z-index: 2;
+  }
+  .level-node {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 3px;
+    background: none;
+    border: none;
+    padding: 2px 0;
+    cursor: pointer;
+    font-family: inherit;
+    color: var(--ink);
+  }
+  .node-circle {
+    width: 48px;
+    height: 48px;
+    border-radius: 50%;
+    border: 2px solid var(--ink);
+    background: var(--paper-card);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 16px;
+    font-weight: 700;
+    position: relative;
+    transition: transform 0.1s ease;
+  }
+  .level-node:active .node-circle { transform: scale(0.9); }
+  .level-node.locked { opacity: 0.48; cursor: not-allowed; }
+  .level-node.locked .node-circle {
+    border-style: dashed;
+    background: #EDE6D6;
+    font-size: 13px;
+  }
+  .level-node.current .node-circle {
+    background: #FFF6DC;
+    border-color: var(--wash-cinnabar);
+    border-width: 2.5px;
+    animation: inkPulse 2s ease-in-out infinite;
+  }
+  .level-node.cleared .node-circle {
+    background: #FFFFFF;
+  }
+  .zone-section.z1 .level-node.cleared .node-circle { border-color: #467862; }
+  .zone-section.z2 .level-node.cleared .node-circle { border-color: #496D85; }
+  .zone-section.z3 .level-node.cleared .node-circle { border-color: #725471; }
+  .zone-section.z4 .level-node.cleared .node-circle { border-color: #93643B; }
+  .zone-section.z5 .level-node.cleared .node-circle { border-color: #9C3E33; }
 
-    .num-given { color: var(--num-given); font-weight: 700; }
-    .num-user { color: var(--num-user); font-weight: 600; }
-    .num-error { color: var(--num-error) !important; font-weight: 700; }
+  @keyframes inkPulse {
+    0%, 100% { transform: scale(1); }
+    50% { transform: scale(1.06); }
+  }
+  .node-stars {
+    font-size: 10px;
+    letter-spacing: -1px;
+    color: var(--gold);
+    height: 13px;
+    line-height: 13px;
+  }
+  .node-stars .empty { color: rgba(44, 38, 33, 0.22); }
 
-    .notes-grid {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      grid-template-rows: repeat(3, 1fr);
-      width: 100%;
-      height: 100%;
-      padding: 1px;
-    }
-    .note-digit {
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: clamp(0.45rem, 1.8vw, 0.62rem);
-      line-height: 1;
-      color: var(--num-note);
-      font-weight: 600;
-    }
+  /* ================= 遊戲視圖 ================= */
+  .game-header {
+    padding: calc(10px + env(safe-area-inset-top)) 12px 6px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .header-center {
+    text-align: center;
+    flex: 1;
+  }
+  .level-badge {
+    font-family: 'Noto Serif TC', serif;
+    font-size: 16px;
+    font-weight: 700;
+    letter-spacing: 0.05em;
+  }
+  .zone-tag {
+    font-size: 11px;
+    color: var(--ink-soft);
+  }
+  .status-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 4px 14px 8px;
+    font-size: 12.5px;
+    font-weight: 600;
+    color: var(--ink-soft);
+  }
+  .status-stars {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    color: var(--ink);
+  }
+  .status-stars .star-icon { color: var(--gold); font-size: 14px; }
+  .status-stars .star-icon.off { color: rgba(44, 38, 33, 0.2); }
+  .err-count.warn { color: var(--err); }
 
-    @keyframes pulseRing {
-      0% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(59, 130, 246, 0.6); }
-      70% { transform: scale(1.04); box-shadow: 0 0 0 13px rgba(59, 130, 246, 0); }
-      100% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(59, 130, 246, 0); }
-    }
-    .node-current { animation: pulseRing 1.9s infinite; }
+  /* 棋盤 */
+  .board-wrap {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 4px 12px;
+    position: relative;
+  }
+  .board {
+    width: 100%;
+    max-width: 420px;
+    aspect-ratio: 1 / 1;
+    display: grid;
+    grid-template-columns: repeat(9, 1fr);
+    grid-template-rows: repeat(9, 1fr);
+    background: #FFFDF8;
+    border: 2.5px solid var(--ink);
+    border-radius: 10px;
+    overflow: hidden;
+    position: relative;
+  }
+  .cell {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    font-size: clamp(18px, 5.4vw, 24px);
+    font-weight: 600;
+    border-right: 1px solid rgba(44, 38, 33, 0.16);
+    border-bottom: 1px solid rgba(44, 38, 33, 0.16);
+    cursor: pointer;
+    background: transparent;
+    color: var(--ink);
+    transition: background-color 0.08s ease;
+  }
+  .cell:nth-child(3n) { border-right: 2px solid var(--ink); }
+  .cell:nth-child(9n) { border-right: none; }
+  .cell.b-thick { border-bottom: 2px solid var(--ink); }
+  .cell.given {
+    font-family: 'Noto Serif TC', serif;
+    font-weight: 700;
+    color: var(--ink);
+    background: rgba(239, 229, 206, 0.35);
+  }
+  .cell.user { color: #2D5F6E; }
+  .cell.related { background: rgba(138, 179, 159, 0.16); }
+  .cell.same-num { background: rgba(200, 150, 62, 0.22); }
+  .cell.selected { background: rgba(200, 150, 62, 0.34) !important; outline: 2px solid var(--ink); outline-offset: -2px; z-index: 2; }
+  .cell.wrong { background: rgba(184, 66, 62, 0.2) !important; color: var(--err) !important; }
+  .cell.pop-ok { animation: popOk 0.22s ease; }
+  .cell.pop-err { animation: shakeErr 0.28s ease; }
 
-    @keyframes popIn {
-      0% { transform: scale(0.6); opacity: 0; }
-      75% { transform: scale(1.12); opacity: 1; }
-      100% { transform: scale(1); opacity: 1; }
-    }
-    .anim-pop { animation: popIn 0.2s ease-out; }
+  @keyframes popOk {
+    0% { transform: scale(0.76); }
+    60% { transform: scale(1.14); }
+    100% { transform: scale(1); }
+  }
+  @keyframes shakeErr {
+    0%, 100% { transform: translateX(0); }
+    25% { transform: translateX(-4px); }
+    75% { transform: translateX(4px); }
+  }
 
-    @keyframes starPop {
-      0% { transform: scale(0.2) rotate(-30deg); opacity: 0; }
-      65% { transform: scale(1.25) rotate(8deg); opacity: 1; }
-      100% { transform: scale(1) rotate(0deg); opacity: 1; }
-    }
-    .anim-star-pop { animation: starPop 0.45s cubic-bezier(0.34, 1.56, 0.64, 1) forwards; }
+  .notes-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    grid-template-rows: repeat(3, 1fr);
+    width: 100%;
+    height: 100%;
+    padding: 1px;
+  }
+  .notes-grid span {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: clamp(7px, 2.2vw, 10px);
+    color: var(--ink-soft);
+    line-height: 1;
+  }
 
-    @keyframes starDrop {
-      0% { transform: scale(1.3); opacity: 1; }
-      50% { transform: scale(0.75); opacity: 0.35; }
-      100% { transform: scale(1); opacity: 1; }
-    }
-    .anim-star-drop { animation: starDrop 0.4s ease-out; }
+  /* 工具列 */
+  .tools-row {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 8px;
+    padding: 8px 12px 6px;
+  }
+  .tool-btn {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 2px;
+    padding: 7px 4px;
+    border-radius: 12px;
+    border: 1.5px solid var(--ink);
+    background: var(--paper-card);
+    color: var(--ink);
+    font-family: inherit;
+    font-size: 11.5px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .tool-btn .ti { font-size: 16px; }
+  .tool-btn.active {
+    background: var(--wash-jade-soft);
+    border-color: #2D5F4B;
+  }
+  .tool-btn:active { transform: scale(0.95); }
 
-    @keyframes shake {
-      0%, 100% { transform: translateX(0); }
-      20%, 60% { transform: translateX(-3px); }
-      40%, 80% { transform: translateX(3px); }
-    }
-    .anim-shake { animation: shake 0.3s ease-in-out; }
+  /* 數字鍵盤 */
+  .numpad {
+    display: grid;
+    grid-template-columns: repeat(9, 1fr);
+    gap: 5px;
+    padding: 6px 10px calc(12px + env(safe-area-inset-bottom));
+  }
+  .num-btn {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 9px 0 6px;
+    border-radius: 12px;
+    border: 1.5px solid var(--ink);
+    background: #FFFDF8;
+    color: var(--ink);
+    font-family: 'Noto Serif TC', serif;
+    font-size: 20px;
+    font-weight: 700;
+    cursor: pointer;
+    position: relative;
+  }
+  .num-btn .rem {
+    font-family: 'Klee One', serif;
+    font-size: 10px;
+    font-weight: 600;
+    color: var(--ink-soft);
+    margin-top: 1px;
+  }
+  .num-btn.done {
+    opacity: 0.3;
+    border-style: dashed;
+  }
+  .num-btn:active {
+    background: var(--wash-ochre-soft);
+    transform: scale(0.93);
+  }
 
-    @keyframes confettiFall {
-      0% { transform: translateY(-10vh) rotate(0deg); opacity: 1; }
-      100% { transform: translateY(105vh) rotate(720deg); opacity: 0; }
-    }
-    .confetti-piece {
-      position: fixed;
-      top: 0;
-      width: 10px;
-      height: 10px;
-      border-radius: 2px;
-      z-index: 80;
-      pointer-events: none;
-      animation: confettiFall 2.8s linear forwards;
-    }
+  /* 彈窗遮罩 */
+  .modal-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(44, 38, 33, 0.45);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    z-index: 50;
+  }
+  .modal-backdrop.show { display: flex; }
+  .modal-card {
+    width: 100%;
+    max-width: 330px;
+    background: var(--paper-card);
+    border: 2.5px solid var(--ink);
+    border-radius: 20px;
+    padding: 22px 18px 18px;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+  }
+  .modal-title {
+    font-family: 'Noto Serif TC', serif;
+    font-size: 22px;
+    font-weight: 700;
+    margin: 0 0 6px;
+  }
+  .modal-stars {
+    font-size: 36px;
+    margin: 8px 0 6px;
+    letter-spacing: 6px;
+    color: var(--gold);
+  }
+  .modal-stars .off { color: rgba(44, 38, 33, 0.18); }
+  .modal-desc {
+    font-size: 13.5px;
+    color: var(--ink-soft);
+    margin-bottom: 16px;
+    line-height: 1.5;
+  }
+  .modal-actions {
+    display: flex;
+    gap: 8px;
+  }
+  .btn-primary, .btn-secondary {
+    flex: 1;
+    padding: 10px 12px;
+    border-radius: 12px;
+    border: 2px solid var(--ink);
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .btn-primary {
+    background: var(--wash-jade-soft);
+    color: var(--ink);
+  }
+  .btn-secondary {
+    background: #FFFDF8;
+    color: var(--ink);
+  }
 
-    .numpad-btn {
-      background-color: var(--bg-card);
-      color: var(--num-user);
-      border: 1px solid var(--border-cell);
-      transition: transform 0.1s ease, background-color 0.15s ease, opacity 0.2s ease;
-    }
-    .numpad-btn:active { transform: scale(0.92); background-color: var(--cell-selected); }
-    .numpad-btn.completed { opacity: 0.28; pointer-events: none; }
-
-    .tool-btn {
-      color: var(--text-muted);
-      transition: color 0.15s ease, background-color 0.15s ease, transform 0.1s ease;
-    }
-    .tool-btn:active { transform: scale(0.93); }
-    .tool-btn.active { color: var(--accent); background-color: var(--cell-related); }
-  </style>
+  /* 水墨花瓣慶祝畫布 */
+  #confetti-canvas {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 60;
+  }
+</style>
 </head>
-<body class="flex items-center justify-center">
+<body>
 
-  <!-- ==================== 畫面一：100 關 Candy Crush 風格地圖 ==================== -->
-  <div id="map-screen" class="relative flex flex-col w-full max-w-[460px] h-[100dvh] mx-auto">
-    <!-- 頂部資訊與區域快速跳轉列 -->
-    <header class="sticky top-0 z-30 backdrop-blur-md border-b border-slate-200/70 dark:border-slate-700/70" style="background-color: color-mix(in srgb, var(--bg-card) 88%, transparent);">
-      <div class="flex items-center justify-between px-4 py-2.5">
-        <div>
-          <h1 class="text-lg font-extrabold tracking-tight leading-tight">淨心數獨 · 100關</h1>
-          <div class="flex items-center gap-2 text-xs font-medium mt-0.5" style="color: var(--text-muted);">
-            <span id="map-total-stars" class="inline-flex items-center gap-1 font-bold text-amber-500">★ 0 / 300</span>
-            <span>•</span>
-            <span id="map-unlocked-text">進度：第 1 關</span>
-          </div>
-        </div>
-        <div class="flex items-center gap-1">
-          <button id="btn-sound-map" class="p-2 rounded-xl hover:bg-slate-200/60 dark:hover:bg-slate-700/60 transition" title="音效開關" aria-label="音效開關"></button>
-          <button id="btn-theme-map" class="p-2 rounded-xl hover:bg-slate-200/60 dark:hover:bg-slate-700/60 transition" title="切換主題" aria-label="切換主題"></button>
-        </div>
-      </div>
+<canvas id="confetti-canvas"></canvas>
 
-      <!-- 區域快速跳轉列 -->
-      <div id="zone-jump-bar" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar px-3 pb-2.5 pt-0.5">
-        <button data-jump="1" class="zone-chip shrink-0 px-2.5 py-1 rounded-full text-[11px] font-bold bg-emerald-100 text-emerald-700 dark:bg-emerald-900/50 dark:text-emerald-300 active:scale-95 transition">🌱 簡單 1-15</button>
-        <button data-jump="16" class="zone-chip shrink-0 px-2.5 py-1 rounded-full text-[11px] font-bold bg-sky-100 text-sky-700 dark:bg-sky-900/50 dark:text-sky-300 active:scale-95 transition">⚡ 進階 16-35</button>
-        <button data-jump="36" class="zone-chip shrink-0 px-2.5 py-1 rounded-full text-[11px] font-bold bg-violet-100 text-violet-700 dark:bg-violet-900/50 dark:text-violet-300 active:scale-95 transition">🔮 大師 36-60</button>
-        <button data-jump="61" class="zone-chip shrink-0 px-2.5 py-1 rounded-full text-[11px] font-bold bg-amber-100 text-amber-700 dark:bg-amber-900/50 dark:text-amber-300 active:scale-95 transition">🔥 專家 61-85</button>
-        <button data-jump="86" class="zone-chip shrink-0 px-2.5 py-1 rounded-full text-[11px] font-bold bg-rose-100 text-rose-700 dark:bg-rose-900/50 dark:text-rose-300 active:scale-95 transition">💀 地獄 86-100</button>
-      </div>
-    </header>
-
-    <!-- 可捲動的蜿蜒關卡路徑區 -->
-    <div id="map-scroll" class="relative flex-1 overflow-y-auto no-scrollbar px-3 py-4">
-      <div id="map-canvas" class="relative w-full mx-auto">
-        <!-- 地獄終局微光漸層氛圍層 -->
-        <div id="hell-backdrop" class="absolute inset-x-0 top-0 hell-glow rounded-3xl"></div>
-        <!-- SVG 曲線路徑 -->
-        <svg id="map-svg" class="absolute inset-0 w-full h-full pointer-events-none" preserveAspectRatio="none"></svg>
-        <!-- 區域橫幅與關卡節點 -->
-        <div id="map-nodes" class="relative z-10 w-full h-full"></div>
+<!-- 關卡地圖 -->
+<section id="view-map" class="view active">
+  <header class="map-header">
+    <div class="map-title-row">
+      <div class="brand-title"><span class="stamp">墨</span>童話數獨</div>
+      <div class="map-stats">
+        <span class="star-pill">★ <span id="total-stars">0</span>/300</span>
+        <button id="btn-sound-map" class="icon-btn" title="音效開關">🔊</button>
       </div>
     </div>
-  </div>
+    <div class="zone-tabs" id="zone-tabs"></div>
+  </header>
+  <main class="map-scroll" id="map-scroll"></main>
+</section>
 
-  <!-- ==================== 畫面二：數獨遊戲主畫面 ==================== -->
-  <div id="game-screen" class="hidden relative flex flex-col justify-between w-full max-w-[460px] h-[100dvh] px-3 py-2 sm:py-3 mx-auto">
-
-    <!-- 頂部列 -->
-    <header class="flex items-center justify-between px-1 pb-1">
-      <button id="btn-back-map" class="flex items-center gap-1 text-sm font-semibold px-2.5 py-1.5 rounded-xl hover:bg-slate-200/60 dark:hover:bg-slate-700/60 active:scale-95 transition" style="color: var(--text-main);">
-        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
-          <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7" />
-        </svg>
-        地圖
-      </button>
-
-      <div class="flex items-center gap-2">
-        <span id="game-level-title" class="text-base sm:text-lg font-extrabold tracking-tight">第 1 關</span>
-        <span id="game-diff-badge" class="text-[11px] font-semibold px-2 py-0.5 rounded-full">簡單起步</span>
-      </div>
-
-      <div class="flex items-center gap-0.5">
-        <button id="btn-sound-game" class="p-2 rounded-xl hover:bg-slate-200/60 dark:hover:bg-slate-700/60 transition" aria-label="音效開關"></button>
-        <button id="btn-theme-game" class="p-2 rounded-xl hover:bg-slate-200/60 dark:hover:bg-slate-700/60 transition" aria-label="切換主題"></button>
-      </div>
-    </header>
-
-    <!-- 狀態列：錯誤次數、即時星級進度、計時器與暫停 -->
-    <div class="flex items-center justify-between px-2.5 py-1.5 rounded-xl mb-1" style="background-color: var(--bg-subtle);">
-      <div class="flex items-center gap-1 text-xs font-medium" style="color: var(--text-muted);">
-        <span>錯誤</span>
-        <span id="mistakes-display" class="font-bold text-sm" style="color: var(--text-main);">0/3</span>
-      </div>
-
-      <div class="flex flex-col items-center">
-        <div id="live-stars" class="flex items-center gap-0.5 leading-none"></div>
-        <span id="star-countdown" class="text-[10px] font-medium mt-0.5 leading-none" style="color: var(--text-muted);">距2星剩 03:00</span>
-      </div>
-
-      <button id="pause-btn" class="flex items-center gap-1 px-2 py-1 rounded-lg hover:bg-slate-200/60 dark:hover:bg-slate-600/50 transition" title="暫停/繼續">
-        <span id="timer-display" class="font-mono font-bold text-sm" style="color: var(--text-main);">00:00</span>
-        <svg id="icon-pause" class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path d="M6 5h4v14H6V5zm8 0h4v14h-4V5z"/></svg>
-        <svg id="icon-play" class="w-4 h-4 hidden" fill="currentColor" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
-      </button>
+<!-- 遊戲主頁（直向） -->
+<section id="view-game" class="view">
+  <header class="game-header">
+    <button id="btn-back" class="icon-btn" title="回地圖">↩</button>
+    <div class="header-center">
+      <div class="level-badge" id="hud-level">第 1 關</div>
+      <div class="zone-tag" id="hud-zone">青嵐竹林</div>
     </div>
+    <button id="btn-sound-game" class="icon-btn" title="音效開關">🔊</button>
+  </header>
 
-    <!-- 數獨棋盤 -->
-    <main class="relative flex-1 flex items-center justify-center my-0.5">
-      <div id="sudoku-board" class="sudoku-board" role="grid" aria-label="數獨棋盤"></div>
-
-      <!-- 暫停遮罩 -->
-      <div id="pause-overlay" class="hidden absolute inset-0 rounded-xl flex flex-col items-center justify-center backdrop-blur-md z-20" style="background-color: rgba(15, 23, 42, 0.65);">
-        <p class="text-white text-xl font-bold mb-4">遊戲已暫停</p>
-        <button id="resume-btn" class="px-6 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-semibold shadow-lg active:scale-95 transition">
-          繼續挑戰
-        </button>
-      </div>
-    </main>
-
-    <!-- 工具列 -->
-    <section class="grid grid-cols-4 gap-2 py-1.5 px-1">
-      <button id="btn-undo" class="tool-btn flex flex-col items-center justify-center py-2 rounded-xl" aria-label="復原">
-        <svg class="w-5 h-5 mb-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-          <path stroke-linecap="round" stroke-linejoin="round" d="M9 14L4 9l5-5" />
-          <path stroke-linecap="round" stroke-linejoin="round" d="M20 20v-7a4 4 0 00-4-4H4" />
-        </svg>
-        <span class="text-xs font-medium">復原</span>
-      </button>
-
-      <button id="btn-erase" class="tool-btn flex flex-col items-center justify-center py-2 rounded-xl" aria-label="清除">
-        <svg class="w-5 h-5 mb-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-          <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-1.5 12.5A2 2 0 0115.51 21H8.49a2 2 0 01-1.99-1.5L5 7m5 4v6m4-6v6M4 7h16M9 7V4h6v3" />
-        </svg>
-        <span class="text-xs font-medium">清除</span>
-      </button>
-
-      <button id="btn-notes" class="tool-btn relative flex flex-col items-center justify-center py-2 rounded-xl" aria-label="筆記模式">
-        <span id="notes-badge" class="hidden absolute top-1 right-2.5 text-[10px] font-bold px-1 rounded bg-blue-600 text-white">開</span>
-        <svg class="w-5 h-5 mb-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-          <path stroke-linecap="round" stroke-linejoin="round" d="M15.232 5.232l3.536 3.536M9 13l6.536-6.536a2 2 0 112.828 2.828L11.828 15.828a2 2 0 01-1.414.586H7v-3.414a2 2 0 01.586-1.414z" />
-        </svg>
-        <span class="text-xs font-medium">筆記</span>
-      </button>
-
-      <button id="btn-hint" class="tool-btn flex flex-col items-center justify-center py-2 rounded-xl" aria-label="提示">
-        <svg class="w-5 h-5 mb-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-          <path stroke-linecap="round" stroke-linejoin="round" d="M9.663 17h4.673M12 3a6 6 0 00-3.816 10.625c.636.526 1.016 1.307 1.016 2.133V16h5.6v-.242c0-.826.38-1.607 1.016-2.133A6 6 0 0012 3z" />
-          <path stroke-linecap="round" stroke-linejoin="round" d="M10 21h4" />
-        </svg>
-        <span class="text-xs font-medium">提示</span>
-      </button>
-    </section>
-
-    <!-- 數字鍵盤 1–9 -->
-    <section id="numpad" class="grid grid-cols-9 gap-1.5 pt-1 pb-2"></section>
+  <div class="status-bar">
+    <div class="status-stars" id="hud-stars">
+      <span class="star-icon">★</span>
+      <span class="star-icon">★</span>
+      <span class="star-icon">★</span>
+      <span id="hud-next-star" style="margin-left:4px;font-weight:400;"></span>
+    </div>
+    <div id="hud-time">⏱ 00:00</div>
+    <div class="err-count" id="hud-err">失誤 0/3</div>
   </div>
 
-  <!-- ==================== 彈窗：關卡預覽 ==================== -->
-  <div id="modal-level-preview" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/55 backdrop-blur-sm">
-    <div class="w-full max-w-xs rounded-2xl p-6 shadow-2xl text-center anim-pop" style="background-color: var(--bg-card); color: var(--text-main);">
-      <span id="preview-tier-badge" class="inline-block text-xs font-bold px-2.5 py-0.5 rounded-full mb-2">簡單起步</span>
-      <h2 id="preview-title" class="text-2xl font-extrabold mb-1">第 1 關</h2>
-      <p id="preview-blanks" class="text-xs font-medium mb-1" style="color: var(--text-muted);">挖空 34 格</p>
-      <div id="preview-best-stars" class="flex justify-center gap-1 my-2"></div>
-      <p id="preview-best-time" class="text-xs mb-4" style="color: var(--text-muted);">尚未通關</p>
+  <div class="board-wrap">
+    <div class="board" id="board"></div>
+  </div>
 
-      <div class="rounded-xl p-3 mb-5 text-left space-y-1.5 text-xs" style="background-color: var(--bg-subtle);">
-        <div class="flex items-center justify-between">
-          <span class="font-semibold text-amber-500">★★★ 3 星目標</span>
-          <span id="preview-t3" class="font-mono font-bold">≤ 03:00</span>
-        </div>
-        <div class="flex items-center justify-between">
-          <span class="font-semibold text-amber-500">★★☆ 2 星目標</span>
-          <span id="preview-t2" class="font-mono font-bold">≤ 05:00</span>
-        </div>
-        <div class="flex items-center justify-between">
-          <span class="font-semibold text-amber-500">★☆☆ 1 星目標</span>
-          <span class="font-medium" style="color: var(--text-muted);">完成通關即可</span>
-        </div>
-      </div>
+  <div class="tools-row">
+    <button class="tool-btn" id="btn-undo"><span class="ti">↶</span>復原</button>
+    <button class="tool-btn" id="btn-erase"><span class="ti">⌫</span>擦除</button>
+    <button class="tool-btn" id="btn-note"><span class="ti">✎</span>筆記</button>
+    <button class="tool-btn" id="btn-hint"><span class="ti">✧</span>提示</button>
+  </div>
 
-      <button id="btn-start-level" class="w-full py-3 rounded-xl font-bold text-white bg-blue-600 hover:bg-blue-700 shadow-lg active:scale-95 transition">
-        開始挑戰
-      </button>
-      <button id="btn-resume-saved" class="hidden w-full mt-2 py-2.5 rounded-xl font-semibold bg-emerald-600 hover:bg-emerald-700 text-white active:scale-95 transition">
-        繼續上次進度
-      </button>
-      <button id="btn-close-preview" class="w-full mt-2 py-2 text-sm rounded-xl hover:bg-slate-200/50 dark:hover:bg-slate-700/50 transition" style="color: var(--text-muted);">
-        取消
-      </button>
+  <div class="numpad" id="numpad"></div>
+</section>
+
+<!-- 通關 / 失敗彈窗 -->
+<div class="modal-backdrop" id="modal">
+  <div class="modal-card">
+    <h2 class="modal-title" id="modal-title">大功告成！</h2>
+    <div class="modal-stars" id="modal-stars"></div>
+    <div class="modal-desc" id="modal-desc"></div>
+    <div class="modal-actions">
+      <button class="btn-secondary" id="modal-btn-left">回地圖</button>
+      <button class="btn-primary" id="modal-btn-right">下一關</button>
     </div>
   </div>
+</div>
 
-  <!-- ==================== 彈窗：錯誤達上限 ==================== -->
-  <div id="modal-gameover" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/55 backdrop-blur-sm">
-    <div class="w-full max-w-xs rounded-2xl p-6 shadow-2xl text-center anim-pop" style="background-color: var(--bg-card); color: var(--text-main);">
-      <div class="text-4xl mb-2">😅</div>
-      <h2 class="text-xl font-bold mb-1">錯誤次數已滿</h2>
-      <p class="text-sm mb-5" style="color: var(--text-muted);">你已經犯了 3 次錯誤，要繼續挑戰這關，還是重新開始？</p>
-      <div class="flex flex-col gap-2.5">
-        <button id="btn-continue-game" class="w-full py-2.5 rounded-xl font-semibold bg-blue-600 hover:bg-blue-700 text-white transition">繼續這關</button>
-        <button id="btn-retry-level" class="w-full py-2.5 rounded-xl font-semibold border border-slate-300 dark:border-slate-600 hover:bg-slate-100 dark:hover:bg-slate-700 transition">重新挑戰</button>
-      </div>
-    </div>
-  </div>
+<script>
+(() => {
+  // ===== 五大水墨童話繪本區域（共 100 關） =====
+  const ZONES = [
+    { id: 'z1', name: '青嵐竹林', range: [1, 15], blanks: [34, 40], desc: '微風起步' },
+    { id: 'z2', name: '雲霧溪谷', range: [16, 35], blanks: [41, 46], desc: '輕巧推理' },
+    { id: 'z3', name: '暮梅山莊', range: [36, 60], blanks: [47, 51], desc: '大師試煉' },
+    { id: 'z4', name: '秋楓書院', range: [61, 85], blanks: [52, 55], desc: '專家領域' },
+    { id: 'z5', name: '赤焰繪卷', range: [86, 100], blanks: [56, 58], desc: '終局挑戰' }
+  ];
 
-  <!-- ==================== 彈窗：過關結算 ==================== -->
-  <div id="modal-victory" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-sm">
-    <div class="w-full max-w-xs rounded-2xl p-6 shadow-2xl text-center anim-pop" style="background-color: var(--bg-card); color: var(--text-main);">
-      <div id="win-new-record" class="hidden inline-block text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-700 dark:bg-amber-900/50 dark:text-amber-300 mb-2">
-        🏆 新最佳紀錄！
-      </div>
-      <h2 id="win-title" class="text-2xl font-extrabold mb-1">第 1 關 通關！</h2>
-      <div id="win-stars" class="flex justify-center gap-2 my-4"></div>
+  // ===== 維持與原版相容的 localStorage Key =====
+  const SAVE_KEY = 'sudoku_100_campaign_save';
+  const defaultSave = { unlocked: 1, stars: {}, bestTime: {}, sound: true };
+  let save = { ...defaultSave };
+  try {
+    const raw = localStorage.getItem(SAVE_KEY);
+    if (raw) save = { ...defaultSave, ...JSON.parse(raw) };
+  } catch (e) {}
 
-      <div class="grid grid-cols-2 gap-2 py-3 px-3 rounded-xl mb-5" style="background-color: var(--bg-subtle);">
-        <div>
-          <div class="text-[11px]" style="color: var(--text-muted);">通關時間</div>
-          <div id="win-time" class="font-bold text-lg font-mono">00:00</div>
-        </div>
-        <div>
-          <div class="text-[11px]" style="color: var(--text-muted);">最佳紀錄</div>
-          <div id="win-best-time" class="font-bold text-lg font-mono">00:00</div>
-        </div>
-      </div>
+  function persistSave() {
+    try { localStorage.setItem(SAVE_KEY, JSON.stringify(save)); } catch (e) {}
+  }
 
-      <div class="flex flex-col gap-2">
-        <button id="btn-next-level" class="w-full py-3 rounded-xl font-bold bg-blue-600 hover:bg-blue-700 text-white shadow-lg active:scale-95 transition">
-          下一關
-        </button>
-        <div class="grid grid-cols-2 gap-2">
-          <button id="btn-win-replay" class="py-2.5 rounded-xl font-semibold border border-slate-300 dark:border-slate-600 hover:bg-slate-100 dark:hover:bg-slate-700 transition">
-            重玩
-          </button>
-          <button id="btn-win-map" class="py-2.5 rounded-xl font-semibold border border-slate-300 dark:border-slate-600 hover:bg-slate-100 dark:hover:bg-slate-700 transition">
-            返回地圖
-          </button>
-        </div>
-      </div>
-    </div>
-  </div>
+  // ===== 可愛水墨音效引擎（Web Audio API） =====
+  let audioCtx = null;
+  function ensureAudio() {
+    if (!save.sound) return null;
+    if (!audioCtx) {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (AC) audioCtx = new AC();
+    }
+    if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume();
+    return audioCtx;
+  }
 
-  <script>
-    (() => {
-      // ============================================================
-      // 常數與 100 關五大主題區域設定
-      // ============================================================
-      const TOTAL_LEVELS = 100;
-      const MAX_MISTAKES = 3;
-      const PROGRESS_KEY = 'zen_sudoku_campaign_100_v1';
-      const ACTIVE_GAME_KEY = 'zen_sudoku_active_level_100_v1';
-      const THEME_KEY = 'zen_sudoku_theme';
-      const SOUND_KEY = 'zen_sudoku_sound';
+  // 點擊輕聲（小木魚感）
+  function sfxTap() {
+    const ctx = ensureAudio();
+    if (!ctx) return;
+    const t = ctx.currentTime;
+    const o = ctx.createOscillator();
+    const g = ctx.createGain();
+    o.type = 'sine';
+    o.frequency.setValueAtTime(520, t);
+    o.frequency.exponentialRampToValueAtTime(340, t + 0.05);
+    g.gain.setValueAtTime(0.08, t);
+    g.gain.exponentialRampToValueAtTime(0.001, t + 0.06);
+    o.connect(g); g.connect(ctx.destination);
+    o.start(t); o.stop(t + 0.065);
+  }
 
-      const ROW_GAP = 76;
-      const TOP_PAD = 85;
-      const BOTTOM_PAD = 95;
+  // 正確填入數字：可愛清脆雙音（叮咚～）
+  function sfxCorrect() {
+    const ctx = ensureAudio();
+    if (!ctx) return;
+    const t = ctx.currentTime;
+    const notes = [659.25, 987.77]; // E5 -> B5 柔和明亮五度
+    notes.forEach((freq, i) => {
+      const o = ctx.createOscillator();
+      const g = ctx.createGain();
+      o.type = 'triangle';
+      o.frequency.setValueAtTime(freq, t + i * 0.065);
+      o.frequency.exponentialRampToValueAtTime(freq * 1.03, t + i * 0.065 + 0.14);
+      g.gain.setValueAtTime(0.001, t + i * 0.065);
+      g.gain.linearRampToValueAtTime(0.16, t + i * 0.065 + 0.015);
+      g.gain.exponentialRampToValueAtTime(0.001, t + i * 0.065 + 0.2);
+      o.connect(g); g.connect(ctx.destination);
+      o.start(t + i * 0.065); o.stop(t + i * 0.065 + 0.22);
+    });
+  }
 
-      function lerpInt(minVal, maxVal, t) {
-        return Math.round(minVal + (maxVal - minVal) * Math.max(0, Math.min(1, t)));
+  // 錯誤填入數字：可愛低沉彈跳「噗喔～」
+  function sfxWrong() {
+    const ctx = ensureAudio();
+    if (!ctx) return;
+    const t = ctx.currentTime;
+    const o = ctx.createOscillator();
+    const g = ctx.createGain();
+    o.type = 'sine';
+    o.frequency.setValueAtTime(260, t);
+    o.frequency.exponentialRampToValueAtTime(165, t + 0.12);
+    o.frequency.exponentialRampToValueAtTime(190, t + 0.18);
+    o.frequency.exponentialRampToValueAtTime(135, t + 0.3);
+    g.gain.setValueAtTime(0.18, t);
+    g.gain.exponentialRampToValueAtTime(0.001, t + 0.32);
+    o.connect(g); g.connect(ctx.destination);
+    o.start(t); o.stop(t + 0.34);
+  }
+
+  // 寫筆記輕微沙沙聲
+  function sfxNote() {
+    const ctx = ensureAudio();
+    if (!ctx) return;
+    const t = ctx.currentTime;
+    const o = ctx.createOscillator();
+    const g = ctx.createGain();
+    o.type = 'sine';
+    o.frequency.setValueAtTime(760, t);
+    o.frequency.exponentialRampToValueAtTime(620, t + 0.045);
+    g.gain.setValueAtTime(0.06, t);
+    g.gain.exponentialRampToValueAtTime(0.001, t + 0.05);
+    o.connect(g); g.connect(ctx.destination);
+    o.start(t); o.stop(t + 0.055);
+  }
+
+  // 成功通關：活潑歡呼和弦 + 模擬拍手歡呼聲！
+  function sfxCheerWin() {
+    const ctx = ensureAudio();
+    if (!ctx) return;
+    const t = ctx.currentTime;
+
+    // 1. 快樂上行琶音旋律
+    const melody = [523.25, 659.25, 783.99, 1046.5, 987.77, 1046.5];
+    const times  = [0,      0.09,   0.18,   0.28,   0.42,   0.52];
+    melody.forEach((freq, i) => {
+      const o = ctx.createOscillator();
+      const g = ctx.createGain();
+      o.type = 'triangle';
+      const st = t + times[i];
+      o.frequency.setValueAtTime(freq, st);
+      g.gain.setValueAtTime(0.001, st);
+      g.gain.linearRampToValueAtTime(0.18, st + 0.02);
+      g.gain.exponentialRampToValueAtTime(0.001, st + (i === melody.length - 1 ? 0.65 : 0.25));
+      o.connect(g); g.connect(ctx.destination);
+      o.start(st); o.stop(st + 0.7);
+    });
+
+    // 2. 可愛歡呼拍手聲（用濾波白噪音做出群眾歡呼與掌聲節奏）
+    const clapCount = 9;
+    const bufSize = Math.floor(ctx.sampleRate * 0.09);
+    const noiseBuf = ctx.createBuffer(1, bufSize, ctx.sampleRate);
+    const data = noiseBuf.getChannelData(0);
+    for (let i = 0; i < bufSize; i++) {
+      data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (ctx.sampleRate * 0.022));
+    }
+
+    for (let c = 0; c < clapCount; c++) {
+      const src = ctx.createBufferSource();
+      src.buffer = noiseBuf;
+      const filter = ctx.createBiquadFilter();
+      filter.type = 'bandpass';
+      filter.frequency.value = 1100 + Math.random() * 900;
+      filter.Q.value = 1.6;
+      const g = ctx.createGain();
+      const st = t + 0.16 + c * 0.095 + (Math.random() * 0.03);
+      g.gain.setValueAtTime(0.13 + Math.random() * 0.07, st);
+      g.gain.exponentialRampToValueAtTime(0.001, st + 0.09);
+      src.connect(filter); filter.connect(g); g.connect(ctx.destination);
+      src.start(st);
+    }
+
+    // 3. 歡呼「哇～耶！」上揚合聲
+    const cheerBufSize = Math.floor(ctx.sampleRate * 0.9);
+    const cheerBuf = ctx.createBuffer(1, cheerBufSize, ctx.sampleRate);
+    const cd = cheerBuf.getChannelData(0);
+    for (let i = 0; i < cheerBufSize; i++) {
+      cd[i] = Math.random() * 2 - 1;
+    }
+    const cheerSrc = ctx.createBufferSource();
+    cheerSrc.buffer = cheerBuf;
+    const f1 = ctx.createBiquadFilter();
+    f1.type = 'bandpass';
+    f1.Q.value = 3.2;
+    f1.frequency.setValueAtTime(650, t + 0.15);
+    f1.frequency.exponentialRampToValueAtTime(1450, t + 0.55);
+    f1.frequency.exponentialRampToValueAtTime(980, t + 1.0);
+    const cg = ctx.createGain();
+    cg.gain.setValueAtTime(0.001, t + 0.15);
+    cg.gain.linearRampToValueAtTime(0.09, t + 0.3);
+    cg.gain.exponentialRampToValueAtTime(0.001, t + 1.05);
+    cheerSrc.connect(f1); f1.connect(cg); cg.connect(ctx.destination);
+    cheerSrc.start(t + 0.15);
+  }
+
+  // ===== 水墨花瓣慶祝粒子 =====
+  const canvas = document.getElementById('confetti-canvas');
+  const ctx2d = canvas.getContext('2d');
+  let petals = [];
+  let petalRaf = null;
+  function launchPetals() {
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
+    const colors = ['#E5989B', '#8AB39F', '#FFD166', '#8DA9BC', '#B5838D', '#F2CC8F'];
+    petals = Array.from({ length: 65 }, () => ({
+      x: Math.random() * canvas.width,
+      y: -20 - Math.random() * 140,
+      vx: (Math.random() - 0.5) * 3.2,
+      vy: 2.2 + Math.random() * 3.5,
+      r: 5 + Math.random() * 5,
+      rot: Math.random() * Math.PI * 2,
+      vr: (Math.random() - 0.5) * 0.14,
+      color: colors[Math.floor(Math.random() * colors.length)]
+    }));
+    if (petalRaf) cancelAnimationFrame(petalRaf);
+    const step = () => {
+      ctx2d.clearRect(0, 0, canvas.width, canvas.height);
+      let alive = 0;
+      petals.forEach(p => {
+        p.x += p.vx;
+        p.y += p.vy;
+        p.rot += p.vr;
+        if (p.y < canvas.height + 20) alive++;
+        ctx2d.save();
+        ctx2d.translate(p.x, p.y);
+        ctx2d.rotate(p.rot);
+        ctx2d.fillStyle = p.color;
+        ctx2d.beginPath();
+        ctx2d.ellipse(0, 0, p.r, p.r * 0.55, 0, 0, Math.PI * 2);
+        ctx2d.fill();
+        ctx2d.restore();
+      });
+      if (alive > 0) petalRaf = requestAnimationFrame(step);
+      else ctx2d.clearRect(0, 0, canvas.width, canvas.height);
+    };
+    step();
+  }
+
+  // ===== 固定種子產生器（Mulberry32） =====
+  function mulberry32(a) {
+    return function () {
+      let t = (a += 0x6D2B79F5);
+      t = Math.imul(t ^ (t >>> 15), t | 1);
+      t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  }
+
+  function shuffle(arr, rand) {
+    const a = arr.slice();
+    for (let i = a.length - 1; i > 0; i--) {
+      const j = Math.floor(rand() * (i + 1));
+      [a[i], a[j]] = [a[j], a[i]];
+    }
+    return a;
+  }
+
+  function getZone(lv) {
+    return ZONES.find(z => lv >= z.range[0] && lv <= z.range[1]) || ZONES[0];
+  }
+
+  function getBlanks(lv) {
+    const z = getZone(lv);
+    const ratio = (lv - z.range[0]) / Math.max(1, z.range[1] - z.range[0]);
+    return Math.round(z.blanks[0] + ratio * (z.blanks[1] - z.blanks[0]));
+  }
+
+  function getStarThresholds(lv) {
+    const b = getBlanks(lv);
+    const s3 = Math.round(b * 4.5 + 30);
+    const s2 = Math.round(s3 * 1.75);
+    return [s3, s2]; // <= s3: 3★, <= s2: 2★, else 1★
+  }
+
+  function generateLevelPuzzle(lv) {
+    const rand = mulberry32(lv * 2654435761 >>> 0);
+    const base = [0, 1, 2];
+    const rows = [].concat(...shuffle(base, rand).map(g => shuffle(base, rand).map(r => g * 3 + r)));
+    const cols = [].concat(...shuffle(base, rand).map(g => shuffle(base, rand).map(c => g * 3 + c)));
+    const nums = shuffle([1, 2, 3, 4, 5, 6, 7, 8, 9], rand);
+
+    const sol = Array(81).fill(0);
+    for (let r = 0; r < 9; r++) {
+      for (let c = 0; c < 9; c++) {
+        sol[r * 9 + c] = nums[(rows[r] * 3 + Math.floor(rows[r] / 3) + cols[c]) % 9];
       }
+    }
 
-      function getLevelConfig(lvl) {
-        if (lvl <= 15) {
-          const blanks = lerpInt(34, 40, (lvl - 1) / 14);
-          return {
-            level: lvl,
-            tierName: '簡單起步',
-            icon: '🌱',
-            badgeClass: 'bg-emerald-100 text-emerald-700 dark:bg-emerald-900/50 dark:text-emerald-300',
-            nodeColor: '#10b981',
-            blanks,
-            clues: 81 - blanks,
-            t3: 180 + Math.floor((lvl - 1) / 5) * 20,
-            t2: 300 + Math.floor((lvl - 1) / 5) * 40,
-          };
-        }
-        if (lvl <= 35) {
-          const blanks = lerpInt(41, 46, (lvl - 16) / 19);
-          return {
-            level: lvl,
-            tierName: '進階挑戰',
-            icon: '⚡',
-            badgeClass: 'bg-sky-100 text-sky-700 dark:bg-sky-900/50 dark:text-sky-300',
-            nodeColor: '#0ea5e9',
-            blanks,
-            clues: 81 - blanks,
-            t3: 300 + Math.floor((lvl - 16) / 7) * 30,
-            t2: 480 + Math.floor((lvl - 16) / 7) * 60,
-          };
-        }
-        if (lvl <= 60) {
-          const blanks = lerpInt(47, 51, (lvl - 36) / 24);
-          return {
-            level: lvl,
-            tierName: '大師試煉',
-            icon: '🔮',
-            badgeClass: 'bg-violet-100 text-violet-700 dark:bg-violet-900/50 dark:text-violet-300',
-            nodeColor: '#8b5cf6',
-            blanks,
-            clues: 81 - blanks,
-            t3: 450 + Math.floor((lvl - 36) / 8) * 30,
-            t2: 720 + Math.floor((lvl - 36) / 8) * 60,
-          };
-        }
-        if (lvl <= 85) {
-          const blanks = lerpInt(52, 55, (lvl - 61) / 24);
-          return {
-            level: lvl,
-            tierName: '專家領域',
-            icon: '🔥',
-            badgeClass: 'bg-amber-100 text-amber-700 dark:bg-amber-900/50 dark:text-amber-300',
-            nodeColor: '#f59e0b',
-            blanks,
-            clues: 81 - blanks,
-            t3: 600 + Math.floor((lvl - 61) / 10) * 60,
-            t2: 960 + Math.floor((lvl - 61) / 10) * 60,
-          };
-        }
-        const blanks = lerpInt(56, 58, (lvl - 86) / 14);
-        return {
-          level: lvl,
-          tierName: '地獄終局',
-          icon: '💀',
-          badgeClass: 'bg-rose-100 text-rose-700 dark:bg-rose-900/50 dark:text-rose-300',
-          nodeColor: '#e11d48',
-          blanks,
-          clues: 81 - blanks,
-          t3: 780,
-          t2: 1200,
-        };
-      }
+    const puzzle = sol.slice();
+    const blanks = getBlanks(lv);
+    const order = shuffle(Array.from({ length: 81 }, (_, i) => i), rand);
+    for (let i = 0; i < blanks; i++) puzzle[order[i]] = 0;
+    return { puzzle, solution: sol };
+  }
 
-      // ============================================================
-      // 固定種子 PRNG (Mulberry32)
-      // ============================================================
-      function createSeededRandom(seed) {
-        let a = seed >>> 0;
-        return function () {
-          a |= 0; a = (a + 0x6D2B79F5) | 0;
-          let t = Math.imul(a ^ (a >>> 15), 1 | a);
-          t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
-          return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
-        };
-      }
+  // ===== 遊戲狀態 =====
+  let curLevel = 1;
+  let puzzle = [];
+  let solution = [];
+  let board = [];
+  let notes = [];
+  let history = [];
+  let selected = -1;
+  let noteMode = false;
+  let errors = 0;
+  let seconds = 0;
+  let timer = null;
+  let finished = false;
 
-      // ============================================================
-      // 輕量 Web Audio 音效系統（含降星提示音）
-      // ============================================================
-      let soundEnabled = true;
-      let audioCtx = null;
+  // ===== DOM 參照 =====
+  const viewMap = document.getElementById('view-map');
+  const viewGame = document.getElementById('view-game');
+  const zoneTabs = document.getElementById('zone-tabs');
+  const mapScroll = document.getElementById('map-scroll');
+  const totalStarsEl = document.getElementById('total-stars');
+  const boardEl = document.getElementById('board');
+  const numpadEl = document.getElementById('numpad');
+  const hudLevel = document.getElementById('hud-level');
+  const hudZone = document.getElementById('hud-zone');
+  const hudStars = document.getElementById('hud-stars');
+  const hudTime = document.getElementById('hud-time');
+  const hudErr = document.getElementById('hud-err');
+  const btnNote = document.getElementById('btn-note');
+  const modal = document.getElementById('modal');
+  const modalTitle = document.getElementById('modal-title');
+  const modalStars = document.getElementById('modal-stars');
+  const modalDesc = document.getElementById('modal-desc');
+  const modalLeft = document.getElementById('modal-btn-left');
+  const modalRight = document.getElementById('modal-btn-right');
+  const btnSoundMap = document.getElementById('btn-sound-map');
+  const btnSoundGame = document.getElementById('btn-sound-game');
 
-      function playTone(freq, duration = 0.08, type = 'sine', volume = 0.06, delay = 0) {
-        if (!soundEnabled) return;
-        try {
-          if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-          if (audioCtx.state === 'suspended') audioCtx.resume();
-          const osc = audioCtx.createOscillator();
-          const gain = audioCtx.createGain();
-          osc.type = type;
-          osc.frequency.setValueAtTime(freq, audioCtx.currentTime + delay);
-          gain.gain.setValueAtTime(volume, audioCtx.currentTime + delay);
-          gain.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + delay + duration);
-          osc.connect(gain);
-          gain.connect(audioCtx.destination);
-          osc.start(audioCtx.currentTime + delay);
-          osc.stop(audioCtx.currentTime + delay + duration);
-        } catch (e) {}
-      }
+  function updateSoundIcons() {
+    const icon = save.sound ? '🔊' : '🔇';
+    btnSoundMap.textContent = icon;
+    btnSoundGame.textContent = icon;
+  }
 
-      const SFX = {
-        tap: () => playTone(520, 0.04, 'sine', 0.03),
-        place: () => playTone(660, 0.08, 'triangle', 0.06),
-        error: () => playTone(190, 0.18, 'sawtooth', 0.05),
-        starDrop: () => {
-          playTone(440, 0.12, 'triangle', 0.05, 0);
-          playTone(310, 0.22, 'triangle', 0.05, 0.1);
-        },
-        win: () => {
-          [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => playTone(f, 0.25, 'triangle', 0.07, i * 0.1));
-        },
+  function toggleSound() {
+    save.sound = !save.sound;
+    persistSave();
+    updateSoundIcons();
+    if (save.sound) sfxTap();
+  }
+  btnSoundMap.onclick = toggleSound;
+  btnSoundGame.onclick = toggleSound;
+
+  // ===== 渲染地圖 =====
+  function renderMap() {
+    updateSoundIcons();
+    const total = Object.values(save.stars).reduce((a, b) => a + b, 0);
+    totalStarsEl.textContent = total;
+
+    zoneTabs.innerHTML = '';
+    mapScroll.innerHTML = '';
+
+    ZONES.forEach(z => {
+      const tab = document.createElement('button');
+      tab.className = `zone-tab ${z.id}`;
+      tab.textContent = `${z.name} ${z.range[0]}-${z.range[1]}`;
+      tab.onclick = () => {
+        sfxTap();
+        const el = document.getElementById(`zone-${z.id}`);
+        if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
       };
+      zoneTabs.appendChild(tab);
 
-      // ============================================================
-      // 狀態管理
-      // ============================================================
-      let progress = {
-        highestUnlocked: 1,
-        levels: {},
-      };
-
-      let game = {
-        level: 1,
-        puzzle: [],
-        solution: [],
-        board: [],
-        notes: [],
-        selected: null,
-        notesMode: false,
-        mistakes: 0,
-        seconds: 0,
-        lastLiveStars: 3,
-        isPaused: false,
-        isWon: false,
-        history: [],
-      };
-
-      let previewLevelNum = 1;
-      let timerInterval = null;
-
-      // ============================================================
-      // SVG 圖示工具
-      // ============================================================
-      function starSVG(filled, size = 18, extraClass = '') {
-        const color = filled ? 'var(--star-active)' : 'var(--star-empty)';
-        return `<svg class="${extraClass}" width="${size}" height="${size}" viewBox="0 0 24 24" fill="${color}">
-          <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/>
-        </svg>`;
-      }
-
-      const ICON_SUN = `<svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="5"/><path stroke-linecap="round" d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/></svg>`;
-      const ICON_MOON = `<svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z"/></svg>`;
-      const ICON_SOUND_ON = `<svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M11 5L6 9H2v6h4l5 4V5z"/><path stroke-linecap="round" stroke-linejoin="round" d="M15.54 8.46a5 5 0 010 7.07M19.07 4.93a10 10 0 010 14.14"/></svg>`;
-      const ICON_SOUND_OFF = `<svg class="w-5 h-5 opacity-60" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M11 5L6 9H2v6h4l5 4V5z"/><path stroke-linecap="round" stroke-linejoin="round" d="M23 9l-6 6M17 9l6 6"/></svg>`;
-      const ICON_LOCK = `<svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24"><path d="M17 10h-1V7a4 4 0 00-8 0v3H7a2 2 0 00-2 2v8a2 2 0 002 2h10a2 2 0 002-2v-8a2 2 0 00-2-2zm-7-3a2 2 0 114 0v3h-4V7z"/></svg>`;
-
-      // ============================================================
-      // 數獨核心演算法（固定種子 + 回溯法唯一解）
-      // ============================================================
-      function createEmptyGrid() { return Array.from({ length: 9 }, () => Array(9).fill(0)); }
-      function cloneGrid(grid) { return grid.map(row => row.slice()); }
-
-      function shuffle(arr, rand) {
-        const a = arr.slice();
-        for (let i = a.length - 1; i > 0; i--) {
-          const j = Math.floor(rand() * (i + 1));
-          [a[i], a[j]] = [a[j], a[i]];
-        }
-        return a;
-      }
-
-      function isValidPlacement(grid, row, col, num) {
-        for (let i = 0; i < 9; i++) {
-          if (grid[row][i] === num || grid[i][col] === num) return false;
-        }
-        const br = Math.floor(row / 3) * 3;
-        const bc = Math.floor(col / 3) * 3;
-        for (let r = br; r < br + 3; r++) {
-          for (let c = bc; c < bc + 3; c++) {
-            if (grid[r][c] === num) return false;
-          }
-        }
-        return true;
-      }
-
-      function fillBoard(grid, rand) {
-        for (let r = 0; r < 9; r++) {
-          for (let c = 0; c < 9; c++) {
-            if (grid[r][c] === 0) {
-              const nums = shuffle([1, 2, 3, 4, 5, 6, 7, 8, 9], rand);
-              for (const num of nums) {
-                if (isValidPlacement(grid, r, c, num)) {
-                  grid[r][c] = num;
-                  if (fillBoard(grid, rand)) return true;
-                  grid[r][c] = 0;
-                }
-              }
-              return false;
-            }
-          }
-        }
-        return true;
-      }
-
-      function countSolutions(grid, limit = 2) {
-        let count = 0;
-        function solve() {
-          if (count >= limit) return;
-          let bestCell = null, bestCands = null;
-          for (let r = 0; r < 9; r++) {
-            for (let c = 0; c < 9; c++) {
-              if (grid[r][c] === 0) {
-                const cands = [];
-                for (let n = 1; n <= 9; n++) {
-                  if (isValidPlacement(grid, r, c, n)) cands.push(n);
-                }
-                if (cands.length === 0) return;
-                if (!bestCands || cands.length < bestCands.length) {
-                  bestCands = cands;
-                  bestCell = { r, c };
-                  if (cands.length === 1) break;
-                }
-              }
-            }
-            if (bestCands && bestCands.length === 1) break;
-          }
-          if (!bestCell) { count++; return; }
-          for (const n of bestCands) {
-            grid[bestCell.r][bestCell.c] = n;
-            solve();
-            grid[bestCell.r][bestCell.c] = 0;
-            if (count >= limit) return;
-          }
-        }
-        solve();
-        return count;
-      }
-
-      function generateLevelPuzzle(levelNum) {
-        const cfg = getLevelConfig(levelNum);
-        const rand = createSeededRandom(levelNum * 2654435761 + 1013904223);
-        const solution = createEmptyGrid();
-        fillBoard(solution, rand);
-        const puzzle = cloneGrid(solution);
-
-        let positions = [];
-        for (let r = 0; r < 9; r++) {
-          for (let c = 0; c < 9; c++) positions.push({ r, c });
-        }
-        positions = shuffle(positions, rand);
-
-        let filled = 81;
-        for (const { r, c } of positions) {
-          if (filled <= cfg.clues) break;
-          const backup = puzzle[r][c];
-          puzzle[r][c] = 0;
-          if (countSolutions(cloneGrid(puzzle), 2) !== 1) {
-            puzzle[r][c] = backup;
-          } else {
-            filled--;
-          }
-        }
-        return { puzzle, solution };
-      }
-
-      // ============================================================
-      // 儲存與讀取
-      // ============================================================
-      function loadProgress() {
-        try {
-          const raw = localStorage.getItem(PROGRESS_KEY);
-          if (raw) {
-            const data = JSON.parse(raw);
-            if (data && typeof data.highestUnlocked === 'number') {
-              progress = { highestUnlocked: data.highestUnlocked, levels: data.levels || {} };
-            }
-          }
-        } catch (e) {}
-      }
-
-      function saveProgress() {
-        try { localStorage.setItem(PROGRESS_KEY, JSON.stringify(progress)); } catch (e) {}
-      }
-
-      function saveActiveGame() {
-        try {
-          localStorage.setItem(ACTIVE_GAME_KEY, JSON.stringify({
-            level: game.level,
-            puzzle: game.puzzle,
-            solution: game.solution,
-            board: game.board,
-            notes: game.notes,
-            mistakes: game.mistakes,
-            seconds: game.seconds,
-            isWon: game.isWon,
-          }));
-        } catch (e) {}
-      }
-
-      function getSavedActiveGame() {
-        try {
-          const raw = localStorage.getItem(ACTIVE_GAME_KEY);
-          if (!raw) return null;
-          const data = JSON.parse(raw);
-          if (data && !data.isWon && Array.isArray(data.board)) return data;
-        } catch (e) {}
-        return null;
-      }
-
-      function formatTime(sec) {
-        const m = String(Math.floor(sec / 60)).padStart(2, '0');
-        const s = String(sec % 60).padStart(2, '0');
-        return `${m}:${s}`;
-      }
-
-      function calcStarsForTime(levelNum, sec) {
-        const cfg = getLevelConfig(levelNum);
-        if (sec <= cfg.t3) return 3;
-        if (sec <= cfg.t2) return 2;
-        return 1;
-      }
-
-      // ============================================================
-      // 100 關 Candy Crush 風格地圖渲染
-      // ============================================================
-      function getLevelY(lvl, totalHeight) {
-        return totalHeight - BOTTOM_PAD - (lvl - 1) * ROW_GAP;
-      }
-
-      function renderMap() {
-        let totalStars = 0;
-        for (let i = 1; i <= TOTAL_LEVELS; i++) {
-          totalStars += (progress.levels[i]?.stars || 0);
-        }
-        document.getElementById('map-total-stars').textContent = `★ ${totalStars} / ${TOTAL_LEVELS * 3}`;
-        document.getElementById('map-unlocked-text').textContent = `進度：第 ${Math.min(progress.highestUnlocked, TOTAL_LEVELS)} 關`;
-
-        const mapCanvas = document.getElementById('map-canvas');
-        const svg = document.getElementById('map-svg');
-        const nodesLayer = document.getElementById('map-nodes');
-        const hellBackdrop = document.getElementById('hell-backdrop');
-
-        const totalHeight = TOP_PAD + (TOTAL_LEVELS - 1) * ROW_GAP + BOTTOM_PAD;
-        const width = mapCanvas.clientWidth || 420;
-        mapCanvas.style.height = totalHeight + 'px';
-        svg.setAttribute('viewBox', `0 0 ${width} ${totalHeight}`);
-
-        // 地獄終局（86-100 關）漸層氛圍高度
-        const hellHeight = (100 - 85) * ROW_GAP + TOP_PAD + 40;
-        hellBackdrop.style.height = hellHeight + 'px';
-
-        // 計算 100 關座標：第 1 關在最底部，往上蜿蜒至第 100 關
-        const points = [];
-        for (let lvl = 1; lvl <= TOTAL_LEVELS; lvl++) {
-          const idx = lvl - 1;
-          const y = getLevelY(lvl, totalHeight);
-          const xNorm = 0.5 + 0.30 * Math.sin(idx * 0.85);
-          const x = width * xNorm;
-          points.push({ lvl, x, y });
-        }
-
-        // SVG 曲線路徑
-        let pathDAll = `M ${points[0].x} ${points[0].y}`;
-        let pathDUnlocked = `M ${points[0].x} ${points[0].y}`;
-        for (let i = 1; i < points.length; i++) {
-          const p0 = points[i - 1];
-          const p1 = points[i];
-          const cy = (p0.y + p1.y) / 2;
-          const seg = ` C ${p0.x} ${cy}, ${p1.x} ${cy}, ${p1.x} ${p1.y}`;
-          pathDAll += seg;
-          if (points[i].lvl <= progress.highestUnlocked) {
-            pathDUnlocked += seg;
-          }
-        }
-
-        svg.innerHTML = `
-          <path d="${pathDAll}" fill="none" stroke="var(--path-bg)" stroke-width="10" stroke-linecap="round" stroke-dasharray="1 14" />
-          <path d="${pathDUnlocked}" fill="none" stroke="var(--path-done)" stroke-width="7" stroke-linecap="round" opacity="0.88" />
+      const sec = document.createElement('section');
+      sec.className = `zone-section ${z.id}`;
+      sec.id = `zone-${z.id}`;
+      sec.innerHTML = `
+        <div class="zone-banner">
+          <div class="zone-title">${z.name}</div>
+          <div class="zone-sub">第 ${z.range[0]}–${z.range[1]} 關・${z.desc}</div>
+        </div>
+        <div class="nodes-grid"></div>
+      `;
+      const grid = sec.querySelector('.nodes-grid');
+      for (let lv = z.range[0]; lv <= z.range[1]; lv++) {
+        const locked = lv > save.unlocked;
+        const st = save.stars[lv] || 0;
+        const isCurrent = lv === save.unlocked;
+        const btn = document.createElement('button');
+        btn.className = `level-node ${locked ? 'locked' : ''} ${st > 0 ? 'cleared' : ''} ${isCurrent ? 'current' : ''}`;
+        const starsHtml = locked ? '' : [1, 2, 3].map(i => `<span class="${i <= st ? '' : 'empty'}">★</span>`).join('');
+        btn.innerHTML = `
+          <div class="node-circle">${locked ? '鎖' : lv}</div>
+          <div class="node-stars">${starsHtml}</div>
         `;
-
-        nodesLayer.innerHTML = '';
-
-        // 五大區域分區橫幅
-        const zones = [
-          { lvl: 1, title: '🌱 簡單起步', sub: '第 1–15 關 • 挖空 34–40' },
-          { lvl: 16, title: '⚡ 進階挑戰', sub: '第 16–35 關 • 挖空 41–46' },
-          { lvl: 36, title: '🔮 大師試煉', sub: '第 36–60 關 • 挖空 47–51' },
-          { lvl: 61, title: '🔥 專家領域', sub: '第 61–85 關 • 挖空 52–55' },
-          { lvl: 86, title: '💀 地獄終局', sub: '第 86–100 關 • 挖空 56–58' },
-        ];
-        zones.forEach(z => {
-          const pt = points[z.lvl - 1];
-          const banner = document.createElement('div');
-          banner.className = 'absolute left-1/2 -translate-x-1/2 px-4 py-1 rounded-full text-xs font-bold shadow-sm border border-slate-200/70 dark:border-slate-700/70 whitespace-nowrap';
-          banner.style.top = (pt.y + 40) + 'px';
-          banner.style.backgroundColor = 'var(--bg-card)';
-          banner.style.color = 'var(--text-main)';
-          banner.innerHTML = `${z.title} <span style="color:var(--text-muted);" class="font-medium ml-1">${z.sub}</span>`;
-          nodesLayer.appendChild(banner);
-        });
-
-        // 關卡節點
-        points.forEach(pt => {
-          const cfg = getLevelConfig(pt.lvl);
-          const rec = progress.levels[pt.lvl];
-          const stars = rec?.stars || 0;
-          const isUnlocked = pt.lvl <= progress.highestUnlocked;
-          const isCurrent = pt.lvl === progress.highestUnlocked && stars === 0;
-          const isCompleted = stars > 0;
-
-          const wrap = document.createElement('button');
-          wrap.className = 'absolute -translate-x-1/2 -translate-y-1/2 flex flex-col items-center focus:outline-none group';
-          wrap.style.left = pt.x + 'px';
-          wrap.style.top = pt.y + 'px';
-          wrap.disabled = !isUnlocked;
-
-          const circle = document.createElement('div');
-          circle.className = 'w-14 h-14 rounded-full flex items-center justify-center font-extrabold text-base shadow-md border-4 border-white dark:border-slate-800 transition-transform';
-          if (isCompleted) {
-            circle.style.backgroundColor = cfg.nodeColor;
-            circle.style.color = '#ffffff';
-            circle.classList.add('group-active:scale-90');
-            circle.textContent = pt.lvl;
-          } else if (isCurrent) {
-            circle.style.backgroundColor = cfg.nodeColor;
-            circle.style.color = '#ffffff';
-            circle.classList.add('node-current', 'group-active:scale-90');
-            circle.textContent = pt.lvl;
-          } else if (isUnlocked) {
-            circle.style.backgroundColor = cfg.nodeColor;
-            circle.style.color = '#ffffff';
-            circle.textContent = pt.lvl;
-          } else {
-            circle.style.backgroundColor = 'var(--bg-subtle)';
-            circle.style.color = 'var(--text-muted)';
-            circle.innerHTML = ICON_LOCK;
-          }
-
-          wrap.appendChild(circle);
-
-          if (isUnlocked) {
-            const starRow = document.createElement('div');
-            starRow.className = 'flex items-center gap-0.5 mt-1 px-1.5 py-0.5 rounded-full shadow-sm';
-            starRow.style.backgroundColor = 'var(--bg-card)';
-            for (let s = 1; s <= 3; s++) {
-              starRow.innerHTML += starSVG(s <= stars, 11);
-            }
-            wrap.appendChild(starRow);
-
-            wrap.addEventListener('click', () => {
-              SFX.tap();
-              openLevelPreview(pt.lvl);
-            });
-          }
-
-          nodesLayer.appendChild(wrap);
-        });
-      }
-
-      function scrollMapToLevel(lvl, behavior = 'smooth') {
-        const scrollEl = document.getElementById('map-scroll');
-        const mapCanvas = document.getElementById('map-canvas');
-        const totalHeight = parseFloat(mapCanvas.style.height) || (TOP_PAD + (TOTAL_LEVELS - 1) * ROW_GAP + BOTTOM_PAD);
-        const y = getLevelY(Math.max(1, Math.min(TOTAL_LEVELS, lvl)), totalHeight);
-        scrollEl.scrollTo({ top: Math.max(0, y - scrollEl.clientHeight * 0.55), behavior });
-      }
-
-      function showMapScreen() {
-        stopTimer();
-        document.getElementById('game-screen').classList.add('hidden');
-        document.getElementById('map-screen').classList.remove('hidden');
-        renderMap();
-        setTimeout(() => scrollMapToLevel(Math.min(progress.highestUnlocked, TOTAL_LEVELS), 'smooth'), 60);
-      }
-
-      function openLevelPreview(lvl) {
-        previewLevelNum = lvl;
-        const cfg = getLevelConfig(lvl);
-        const rec = progress.levels[lvl];
-        const saved = getSavedActiveGame();
-
-        const tierBadge = document.getElementById('preview-tier-badge');
-        tierBadge.textContent = `${cfg.icon} ${cfg.tierName}`;
-        tierBadge.className = `inline-block text-xs font-bold px-2.5 py-0.5 rounded-full mb-2 ${cfg.badgeClass}`;
-
-        document.getElementById('preview-title').textContent = `第 ${lvl} 關`;
-        document.getElementById('preview-blanks').textContent = `挖空 ${cfg.blanks} 格 • 線索 ${cfg.clues} 格`;
-
-        const starsEl = document.getElementById('preview-best-stars');
-        starsEl.innerHTML = '';
-        for (let s = 1; s <= 3; s++) {
-          starsEl.innerHTML += starSVG(s <= (rec?.stars || 0), 26);
-        }
-
-        document.getElementById('preview-best-time').textContent =
-          rec?.bestTime ? `最佳通關時間：${formatTime(rec.bestTime)}` : '尚未通關，快來挑戰吧！';
-        document.getElementById('preview-t3').textContent = `≤ ${formatTime(cfg.t3)}`;
-        document.getElementById('preview-t2').textContent = `≤ ${formatTime(cfg.t2)}`;
-
-        const resumeBtn = document.getElementById('btn-resume-saved');
-        if (saved && saved.level === lvl) {
-          resumeBtn.classList.remove('hidden');
-          resumeBtn.textContent = `繼續上次進度 (${formatTime(saved.seconds)})`;
-        } else {
-          resumeBtn.classList.add('hidden');
-        }
-
-        document.getElementById('modal-level-preview').classList.remove('hidden');
-      }
-
-      // ============================================================
-      // 遊戲啟動與控制
-      // ============================================================
-      function startLevel(lvl, restoreData = null) {
-        document.getElementById('modal-level-preview').classList.add('hidden');
-        document.getElementById('modal-victory').classList.add('hidden');
-        document.getElementById('modal-gameover').classList.add('hidden');
-        document.getElementById('map-screen').classList.add('hidden');
-        document.getElementById('game-screen').classList.remove('hidden');
-
-        if (restoreData) {
-          game = {
-            level: restoreData.level,
-            puzzle: restoreData.puzzle,
-            solution: restoreData.solution,
-            board: restoreData.board,
-            notes: restoreData.notes || Array.from({ length: 9 }, () => Array.from({ length: 9 }, () => [])),
-            selected: null,
-            notesMode: false,
-            mistakes: restoreData.mistakes || 0,
-            seconds: restoreData.seconds || 0,
-            lastLiveStars: calcStarsForTime(restoreData.level, restoreData.seconds || 0),
-            isPaused: false,
-            isWon: false,
-            history: [],
-          };
-        } else {
-          const { puzzle, solution } = generateLevelPuzzle(lvl);
-          game = {
-            level: lvl,
-            puzzle,
-            solution,
-            board: cloneGrid(puzzle),
-            notes: Array.from({ length: 9 }, () => Array.from({ length: 9 }, () => [])),
-            selected: null,
-            notesMode: false,
-            mistakes: 0,
-            seconds: 0,
-            lastLiveStars: 3,
-            isPaused: false,
-            isWon: false,
-            history: [],
+        if (!locked) {
+          btn.onclick = () => {
+            sfxTap();
+            startLevel(lv);
           };
         }
-
-        saveActiveGame();
-        renderGameHeaderAndStatus();
-        renderBoard();
-        renderNumpad();
-        startTimer();
+        grid.appendChild(btn);
       }
+      mapScroll.appendChild(sec);
+    });
+  }
 
-      function startTimer() {
-        stopTimer();
-        timerInterval = setInterval(() => {
-          if (!game.isPaused && !game.isWon) {
-            game.seconds++;
-            document.getElementById('timer-display').textContent = formatTime(game.seconds);
-            renderLiveStars();
-            if (game.seconds % 5 === 0) saveActiveGame();
-          }
-        }, 1000);
+  // ===== 開始關卡 =====
+  function startLevel(lv) {
+    curLevel = lv;
+    const data = generateLevelPuzzle(lv);
+    puzzle = data.puzzle;
+    solution = data.solution;
+    board = puzzle.slice();
+    notes = Array.from({ length: 81 }, () => new Set());
+    history = [];
+    selected = -1;
+    noteMode = false;
+    errors = 0;
+    seconds = 0;
+    finished = false;
+    btnNote.classList.remove('active');
+
+    const z = getZone(lv);
+    hudLevel.textContent = `第 ${lv} 關`;
+    hudZone.textContent = z.name;
+    viewMap.classList.remove('active');
+    viewGame.classList.add('active');
+    modal.classList.remove('show');
+
+    renderBoard();
+    renderNumpad();
+    updateHUD();
+
+    if (timer) clearInterval(timer);
+    timer = setInterval(() => {
+      if (!finished) {
+        seconds++;
+        updateHUD();
       }
+    }, 1000);
+  }
 
-      function stopTimer() {
-        if (timerInterval) { clearInterval(timerInterval); timerInterval = null; }
-      }
+  function formatTime(s) {
+    const m = String(Math.floor(s / 60)).padStart(2, '0');
+    const sec = String(s % 60).padStart(2, '0');
+    return `${m}:${sec}`;
+  }
 
-      function togglePause() {
-        if (game.isWon) return;
-        game.isPaused = !game.isPaused;
-        updatePauseUI();
-      }
+  function getCurrentEarnedStars() {
+    const [s3, s2] = getStarThresholds(curLevel);
+    if (seconds <= s3) return 3;
+    if (seconds <= s2) return 2;
+    return 1;
+  }
 
-      function updatePauseUI() {
-        document.getElementById('pause-overlay').classList.toggle('hidden', !game.isPaused);
-        document.getElementById('icon-pause').classList.toggle('hidden', game.isPaused);
-        document.getElementById('icon-play').classList.toggle('hidden', !game.isPaused);
-      }
+  function updateHUD() {
+    hudTime.textContent = `⏱ ${formatTime(seconds)}`;
+    hudErr.textContent = `失誤 ${errors}/3`;
+    hudErr.classList.toggle('warn', errors >= 2);
+    const [s3, s2] = getStarThresholds(curLevel);
+    const curS = getCurrentEarnedStars();
+    const icons = hudStars.querySelectorAll('.star-icon');
+    icons.forEach((el, idx) => el.classList.toggle('off', idx + 1 > curS));
+    const nextEl = document.getElementById('hud-next-star');
+    if (curS === 3) nextEl.textContent = `(${formatTime(Math.max(0, s3 - seconds))})`;
+    else if (curS === 2) nextEl.textContent = `(${formatTime(Math.max(0, s2 - seconds))})`;
+    else nextEl.textContent = '';
+  }
 
-      function renderGameHeaderAndStatus() {
-        const cfg = getLevelConfig(game.level);
-        document.getElementById('game-level-title').textContent = `第 ${game.level} 關`;
-        const badge = document.getElementById('game-diff-badge');
-        badge.textContent = `${cfg.icon} ${cfg.tierName}`;
-        badge.className = `text-[11px] font-semibold px-2 py-0.5 rounded-full ${cfg.badgeClass}`;
-        document.getElementById('mistakes-display').textContent = `${game.mistakes}/${MAX_MISTAKES}`;
-        document.getElementById('timer-display').textContent = formatTime(game.seconds);
-        updatePauseUI();
-        updateNotesUI();
-        renderLiveStars(true);
-      }
+  function renderBoard(animIdx = -1, animType = '') {
+    boardEl.innerHTML = '';
+    const selR = selected >= 0 ? Math.floor(selected / 9) : -1;
+    const selC = selected >= 0 ? selected % 9 : -1;
+    const selB = selected >= 0 ? Math.floor(selR / 3) * 3 + Math.floor(selC / 3) : -1;
+    const selVal = selected >= 0 ? board[selected] : 0;
 
-      function renderLiveStars(silent = false) {
-        const cfg = getLevelConfig(game.level);
-        const currentStars = calcStarsForTime(game.level, game.seconds);
-        const starsContainer = document.getElementById('live-stars');
-        const dropped = !silent && currentStars < game.lastLiveStars;
+    for (let i = 0; i < 81; i++) {
+      const r = Math.floor(i / 9);
+      const c = i % 9;
+      const b = Math.floor(r / 3) * 3 + Math.floor(c / 3);
+      const val = board[i];
+      const cell = document.createElement('div');
+      const cls = ['cell'];
+      if (r === 2 || r === 5) cls.push('b-thick');
+      if (puzzle[i] !== 0) cls.push('given');
+      else if (val !== 0) cls.push('user');
+      if (i === selected) cls.push('selected');
+      else if (selected >= 0 && (r === selR || c === selC || b === selB)) cls.push('related');
+      if (selVal !== 0 && val === selVal && i !== selected) cls.push('same-num');
+      if (val !== 0 && val !== solution[i]) cls.push('wrong');
+      if (i === animIdx && animType) cls.push(animType);
+      cell.className = cls.join(' ');
 
-        if (dropped) SFX.starDrop();
-
-        let html = '';
-        for (let s = 1; s <= 3; s++) {
-          const anim = (dropped && s === game.lastLiveStars) ? 'anim-star-drop' : '';
-          html += starSVG(s <= currentStars, 16, anim);
-        }
-        starsContainer.innerHTML = html;
-        game.lastLiveStars = currentStars;
-
-        const countdownEl = document.getElementById('star-countdown');
-        if (currentStars === 3) {
-          countdownEl.textContent = `距2星剩 ${formatTime(Math.max(0, cfg.t3 - game.seconds))}`;
-        } else if (currentStars === 2) {
-          countdownEl.textContent = `距1星剩 ${formatTime(Math.max(0, cfg.t2 - game.seconds))}`;
-        } else {
-          countdownEl.textContent = `完成可得 1 星`;
-        }
-      }
-
-      function updateNotesUI() {
-        document.getElementById('btn-notes').classList.toggle('active', game.notesMode);
-        document.getElementById('notes-badge').classList.toggle('hidden', !game.notesMode);
-      }
-
-      // ============================================================
-      // 棋盤與數字鍵盤渲染
-      // ============================================================
-      const boardEl = document.getElementById('sudoku-board');
-      const numpadEl = document.getElementById('numpad');
-
-      function buildBoardDOM() {
-        boardEl.innerHTML = '';
-        for (let r = 0; r < 9; r++) {
-          for (let c = 0; c < 9; c++) {
-            const cell = document.createElement('div');
-            cell.className = 'sudoku-cell';
-            cell.dataset.row = r;
-            cell.dataset.col = c;
-            cell.addEventListener('click', () => {
-              if (game.isPaused || game.isWon) return;
-              SFX.tap();
-              game.selected = { r, c };
-              renderBoard();
-            });
-            boardEl.appendChild(cell);
-          }
-        }
-      }
-
-      function buildNumpadDOM() {
-        numpadEl.innerHTML = '';
+      if (val !== 0) {
+        cell.textContent = val;
+      } else if (notes[i].size > 0) {
+        const ng = document.createElement('div');
+        ng.className = 'notes-grid';
         for (let n = 1; n <= 9; n++) {
-          const btn = document.createElement('button');
-          btn.className = 'numpad-btn flex flex-col items-center justify-center rounded-xl py-2 sm:py-2.5 shadow-sm';
-          btn.dataset.num = n;
-          btn.innerHTML = `<span class="text-xl sm:text-2xl font-semibold leading-none">${n}</span><span class="remain-count text-[10px] mt-1 leading-none" style="color: var(--text-muted);">9</span>`;
-          btn.addEventListener('click', () => inputNumber(n));
-          numpadEl.appendChild(btn);
+          const sp = document.createElement('span');
+          sp.textContent = notes[i].has(n) ? n : '';
+          ng.appendChild(sp);
         }
+        cell.appendChild(ng);
       }
 
-      function renderBoard(animateCell = null) {
-        const sel = game.selected;
-        const selVal = sel ? game.board[sel.r][sel.c] : 0;
-        const cells = boardEl.children;
-
-        for (let i = 0; i < 81; i++) {
-          const r = Math.floor(i / 9), c = i % 9;
-          const cell = cells[i];
-          const val = game.board[r][c];
-          const isGiven = game.puzzle[r][c] !== 0;
-          const isError = !isGiven && val !== 0 && val !== game.solution[r][c];
-
-          cell.className = 'sudoku-cell';
-          if (sel) {
-            const sameRow = r === sel.r, sameCol = c === sel.c;
-            const sameBox = Math.floor(r / 3) === Math.floor(sel.r / 3) && Math.floor(c / 3) === Math.floor(sel.c / 3);
-            if (sameRow && sameCol) cell.classList.add('cell-selected');
-            else if (selVal !== 0 && val === selVal) cell.classList.add('cell-same-num');
-            else if (sameRow || sameCol || sameBox) cell.classList.add('cell-related');
-          }
-          if (isError) cell.classList.add('cell-error-bg');
-
-          if (val !== 0) {
-            const span = document.createElement('span');
-            span.textContent = val;
-            span.className = isGiven ? 'num-given' : (isError ? 'num-error' : 'num-user');
-            if (animateCell && animateCell.r === r && animateCell.c === c) {
-              span.classList.add(animateCell.type === 'error' ? 'anim-shake' : 'anim-pop');
-            }
-            cell.innerHTML = '';
-            cell.appendChild(span);
-          } else {
-            const ns = game.notes[r][c];
-            if (ns && ns.length > 0) {
-              const grid = document.createElement('div');
-              grid.className = 'notes-grid';
-              for (let n = 1; n <= 9; n++) {
-                const d = document.createElement('div');
-                d.className = 'note-digit';
-                if (ns.includes(n)) d.textContent = n;
-                grid.appendChild(d);
-              }
-              cell.innerHTML = '';
-              cell.appendChild(grid);
-            } else {
-              cell.innerHTML = '';
-            }
-          }
-        }
-      }
-
-      function renderNumpad() {
-        const counts = Array(10).fill(0);
-        for (let r = 0; r < 9; r++) {
-          for (let c = 0; c < 9; c++) {
-            const v = game.board[r][c];
-            if (v > 0 && v === game.solution[r][c]) counts[v]++;
-          }
-        }
-        for (const btn of numpadEl.children) {
-          const n = Number(btn.dataset.num);
-          const remain = Math.max(0, 9 - counts[n]);
-          btn.querySelector('.remain-count').textContent = remain === 0 ? '✓' : remain;
-          btn.classList.toggle('completed', remain === 0);
-        }
-      }
-
-      // ============================================================
-      // 遊戲操作邏輯
-      // ============================================================
-      function pushHistory() {
-        game.history.push({
-          board: cloneGrid(game.board),
-          notes: game.notes.map(row => row.map(a => a.slice())),
-        });
-        if (game.history.length > 40) game.history.shift();
-      }
-
-      function clearRelatedNotes(row, col, num) {
-        for (let i = 0; i < 9; i++) {
-          game.notes[row][i] = game.notes[row][i].filter(n => n !== num);
-          game.notes[i][col] = game.notes[i][col].filter(n => n !== num);
-        }
-        const br = Math.floor(row / 3) * 3, bc = Math.floor(col / 3) * 3;
-        for (let r = br; r < br + 3; r++) {
-          for (let c = bc; c < bc + 3; c++) {
-            game.notes[r][c] = game.notes[r][c].filter(n => n !== num);
-          }
-        }
-      }
-
-      function inputNumber(num) {
-        if (game.isPaused || game.isWon || !game.selected) return;
-        const { r, c } = game.selected;
-        if (game.puzzle[r][c] !== 0) return;
-
-        if (game.notesMode) {
-          if (game.board[r][c] !== 0) return;
-          pushHistory();
-          const idx = game.notes[r][c].indexOf(num);
-          if (idx >= 0) game.notes[r][c].splice(idx, 1);
-          else { game.notes[r][c].push(num); game.notes[r][c].sort((a, b) => a - b); }
-          SFX.tap();
-          renderBoard();
-          saveActiveGame();
-          return;
-        }
-
-        if (game.board[r][c] === num) return;
-        pushHistory();
-        game.board[r][c] = num;
-        game.notes[r][c] = [];
-
-        if (num === game.solution[r][c]) {
-          SFX.place();
-          clearRelatedNotes(r, c, num);
-          renderBoard({ r, c, type: 'ok' });
-          renderNumpad();
-          checkVictory();
-        } else {
-          SFX.error();
-          game.mistakes++;
-          document.getElementById('mistakes-display').textContent = `${game.mistakes}/${MAX_MISTAKES}`;
-          renderBoard({ r, c, type: 'error' });
-          if (game.mistakes >= MAX_MISTAKES) {
-            game.isPaused = true;
-            document.getElementById('modal-gameover').classList.remove('hidden');
-          }
-        }
-        saveActiveGame();
-      }
-
-      function eraseCell() {
-        if (game.isPaused || game.isWon || !game.selected) return;
-        const { r, c } = game.selected;
-        if (game.puzzle[r][c] !== 0) return;
-        if (game.board[r][c] === 0 && game.notes[r][c].length === 0) return;
-        pushHistory();
-        SFX.tap();
-        game.board[r][c] = 0;
-        game.notes[r][c] = [];
+      cell.onclick = () => {
+        selected = i;
+        sfxTap();
         renderBoard();
-        renderNumpad();
-        saveActiveGame();
-      }
+      };
+      boardEl.appendChild(cell);
+    }
+  }
 
-      function undoMove() {
-        if (game.isPaused || game.isWon || game.history.length === 0) return;
-        SFX.tap();
-        const prev = game.history.pop();
-        game.board = prev.board;
-        game.notes = prev.notes;
-        renderBoard();
-        renderNumpad();
-        saveActiveGame();
-      }
+  function renderNumpad() {
+    numpadEl.innerHTML = '';
+    for (let n = 1; n <= 9; n++) {
+      const count = board.filter((v, i) => v === n && v === solution[i]).length;
+      const rem = 9 - count;
+      const btn = document.createElement('button');
+      btn.className = `num-btn ${rem <= 0 ? 'done' : ''}`;
+      btn.innerHTML = `${n}<span class="rem">${rem}</span>`;
+      btn.onclick = () => inputNum(n);
+      numpadEl.appendChild(btn);
+    }
+  }
 
-      function giveHint() {
-        if (game.isPaused || game.isWon) return;
-        let target = null;
-        if (game.selected) {
-          const { r, c } = game.selected;
-          if (game.board[r][c] !== game.solution[r][c]) target = { r, c };
-        }
-        if (!target) {
-          const empties = [];
-          for (let r = 0; r < 9; r++) {
-            for (let c = 0; c < 9; c++) {
-              if (game.board[r][c] !== game.solution[r][c]) empties.push({ r, c });
-            }
-          }
-          if (!empties.length) return;
-          target = empties[Math.floor(Math.random() * empties.length)];
-        }
-        pushHistory();
-        SFX.place();
-        game.selected = target;
-        const ans = game.solution[target.r][target.c];
-        game.board[target.r][target.c] = ans;
-        game.notes[target.r][target.c] = [];
-        clearRelatedNotes(target.r, target.c, ans);
-        renderBoard({ r: target.r, c: target.c, type: 'ok' });
-        renderNumpad();
-        checkVictory();
-        saveActiveGame();
-      }
+  function inputNum(n) {
+    if (finished || selected < 0 || puzzle[selected] !== 0) return;
 
-      function checkVictory() {
-        for (let r = 0; r < 9; r++) {
-          for (let c = 0; c < 9; c++) {
-            if (game.board[r][c] !== game.solution[r][c]) return;
-          }
-        }
-        game.isWon = true;
-        stopTimer();
-        SFX.win();
+    if (noteMode) {
+      sfxNote();
+      if (notes[selected].has(n)) notes[selected].delete(n);
+      else notes[selected].add(n);
+      renderBoard();
+      return;
+    }
 
-        const earnedStars = calcStarsForTime(game.level, game.seconds);
-        const prev = progress.levels[game.level] || { stars: 0, bestTime: null };
-        const isNewRecord = prev.bestTime === null || game.seconds < prev.bestTime;
+    if (board[selected] === n) return;
+    history.push({ idx: selected, prev: board[selected], prevNotes: new Set(notes[selected]) });
+    board[selected] = n;
+    notes[selected].clear();
 
-        progress.levels[game.level] = {
-          stars: Math.max(prev.stars, earnedStars),
-          bestTime: isNewRecord ? game.seconds : prev.bestTime,
-        };
-        if (game.level >= progress.highestUnlocked && game.level < TOTAL_LEVELS) {
-          progress.highestUnlocked = game.level + 1;
-        }
-        saveProgress();
-        try { localStorage.removeItem(ACTIVE_GAME_KEY); } catch (e) {}
-
-        document.getElementById('win-title').textContent = `第 ${game.level} 關 通關！`;
-        document.getElementById('win-new-record').classList.toggle('hidden', !isNewRecord);
-        document.getElementById('win-time').textContent = formatTime(game.seconds);
-        document.getElementById('win-best-time').textContent = formatTime(progress.levels[game.level].bestTime);
-
-        const winStarsEl = document.getElementById('win-stars');
-        winStarsEl.innerHTML = '';
-        for (let s = 1; s <= 3; s++) {
-          const span = document.createElement('span');
-          span.style.opacity = '0';
-          span.style.display = 'inline-block';
-          span.innerHTML = starSVG(s <= earnedStars, 44);
-          winStarsEl.appendChild(span);
-          setTimeout(() => { span.classList.add('anim-star-pop'); }, s * 180);
-        }
-
-        const nextBtn = document.getElementById('btn-next-level');
-        if (game.level < TOTAL_LEVELS) {
-          nextBtn.textContent = `前往第 ${game.level + 1} 關`;
-          nextBtn.classList.remove('hidden');
-        } else {
-          nextBtn.classList.add('hidden');
-        }
-
-        document.getElementById('modal-victory').classList.remove('hidden');
-        launchConfetti();
-      }
-
-      function launchConfetti() {
-        const colors = ['#3b82f6', '#10b981', '#f59e0b', '#ec4899', '#8b5cf6'];
-        for (let i = 0; i < 45; i++) {
-          const p = document.createElement('div');
-          p.className = 'confetti-piece';
-          p.style.left = Math.random() * 100 + 'vw';
-          p.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
-          p.style.animationDelay = Math.random() * 0.7 + 's';
-          p.style.animationDuration = (2.1 + Math.random() * 1.2) + 's';
-          document.body.appendChild(p);
-          setTimeout(() => p.remove(), 4000);
+    if (n === solution[selected]) {
+      sfxCorrect();
+      // 自動清除同列/同行/同宮的該筆記
+      const sr = Math.floor(selected / 9), sc = selected % 9;
+      for (let i = 0; i < 81; i++) {
+        const r = Math.floor(i / 9), c = i % 9;
+        if (r === sr || c === sc || (Math.floor(r / 3) === Math.floor(sr / 3) && Math.floor(c / 3) === Math.floor(sc / 3))) {
+          notes[i].delete(n);
         }
       }
-
-      // ============================================================
-      // 主題與音效開關
-      // ============================================================
-      function applyTheme(dark) {
-        document.documentElement.classList.toggle('dark', dark);
-        const icon = dark ? ICON_SUN : ICON_MOON;
-        document.getElementById('btn-theme-map').innerHTML = icon;
-        document.getElementById('btn-theme-game').innerHTML = icon;
-        try { localStorage.setItem(THEME_KEY, dark ? 'dark' : 'light'); } catch (e) {}
+      renderBoard(selected, 'pop-ok');
+      renderNumpad();
+      checkWin();
+    } else {
+      sfxWrong();
+      errors++;
+      updateHUD();
+      renderBoard(selected, 'pop-err');
+      if (errors >= 3) {
+        finished = true;
+        clearInterval(timer);
+        setTimeout(showFailModal, 300);
       }
+    }
+  }
 
-      function applySound(on) {
-        soundEnabled = on;
-        const icon = on ? ICON_SOUND_ON : ICON_SOUND_OFF;
-        document.getElementById('btn-sound-map').innerHTML = icon;
-        document.getElementById('btn-sound-game').innerHTML = icon;
-        try { localStorage.setItem(SOUND_KEY, on ? '1' : '0'); } catch (e) {}
-      }
+  function checkWin() {
+    for (let i = 0; i < 81; i++) {
+      if (board[i] !== solution[i]) return;
+    }
+    finished = true;
+    clearInterval(timer);
+    const earned = getCurrentEarnedStars();
+    save.stars[curLevel] = Math.max(save.stars[curLevel] || 0, earned);
+    if (!save.bestTime[curLevel] || seconds < save.bestTime[curLevel]) {
+      save.bestTime[curLevel] = seconds;
+    }
+    if (curLevel >= save.unlocked && curLevel < 100) {
+      save.unlocked = curLevel + 1;
+    }
+    persistSave();
 
-      // ============================================================
-      // 事件綁定
-      // ============================================================
-      ['btn-theme-map', 'btn-theme-game'].forEach(id => {
-        document.getElementById(id).addEventListener('click', () => {
-          applyTheme(!document.documentElement.classList.contains('dark'));
-        });
-      });
-      ['btn-sound-map', 'btn-sound-game'].forEach(id => {
-        document.getElementById(id).addEventListener('click', () => applySound(!soundEnabled));
-      });
+    sfxCheerWin();
+    launchPetals();
+    setTimeout(() => showWinModal(earned), 260);
+  }
 
-      document.querySelectorAll('.zone-chip').forEach(btn => {
-        btn.addEventListener('click', () => {
-          SFX.tap();
-          scrollMapToLevel(Number(btn.dataset.jump), 'smooth');
-        });
-      });
+  function showWinModal(earned) {
+    modalTitle.textContent = curLevel === 100 ? '全書通關！' : `第 ${curLevel} 關完成！`;
+    modalStars.innerHTML = [1, 2, 3].map(i => `<span class="${i <= earned ? '' : 'off'}">★</span>`).join('');
+    modalDesc.textContent = `通關時間 ${formatTime(seconds)}・最佳紀錄 ${formatTime(save.bestTime[curLevel])}`;
+    modalLeft.textContent = '回地圖';
+    modalRight.textContent = curLevel < 100 ? '下一關' : '再玩一次';
+    modalLeft.onclick = backToMap;
+    modalRight.onclick = () => startLevel(curLevel < 100 ? curLevel + 1 : 100);
+    modal.classList.add('show');
+  }
 
-      document.getElementById('btn-back-map').addEventListener('click', () => { SFX.tap(); showMapScreen(); });
-      document.getElementById('btn-close-preview').addEventListener('click', () => {
-        document.getElementById('modal-level-preview').classList.add('hidden');
-      });
-      document.getElementById('btn-start-level').addEventListener('click', () => {
-        SFX.tap();
-        startLevel(previewLevelNum, null);
-      });
-      document.getElementById('btn-resume-saved').addEventListener('click', () => {
-        SFX.tap();
-        const saved = getSavedActiveGame();
-        if (saved && saved.level === previewLevelNum) startLevel(previewLevelNum, saved);
-        else startLevel(previewLevelNum, null);
-      });
+  function showFailModal() {
+    modalTitle.textContent = '墨水暈開啦';
+    modalStars.innerHTML = '<span class="off">★★★</span>';
+    modalDesc.textContent = '失誤已達 3 次，再試一次一定能過關！';
+    modalLeft.textContent = '回地圖';
+    modalRight.textContent = '重新挑戰';
+    modalLeft.onclick = backToMap;
+    modalRight.onclick = () => startLevel(curLevel);
+    modal.classList.add('show');
+  }
 
-      document.getElementById('pause-btn').addEventListener('click', togglePause);
-      document.getElementById('resume-btn').addEventListener('click', togglePause);
-      document.getElementById('btn-undo').addEventListener('click', undoMove);
-      document.getElementById('btn-erase').addEventListener('click', eraseCell);
-      document.getElementById('btn-hint').addEventListener('click', giveHint);
-      document.getElementById('btn-notes').addEventListener('click', () => {
-        SFX.tap();
-        game.notesMode = !game.notesMode;
-        updateNotesUI();
-      });
+  function backToMap() {
+    if (timer) clearInterval(timer);
+    modal.classList.remove('show');
+    viewGame.classList.remove('active');
+    viewMap.classList.add('active');
+    renderMap();
+  }
 
-      document.getElementById('btn-continue-game').addEventListener('click', () => {
-        game.isPaused = false;
-        document.getElementById('modal-gameover').classList.add('hidden');
-        updatePauseUI();
-      });
-      document.getElementById('btn-retry-level').addEventListener('click', () => startLevel(game.level));
-      document.getElementById('btn-next-level').addEventListener('click', () => startLevel(game.level + 1));
-      document.getElementById('btn-win-replay').addEventListener('click', () => startLevel(game.level));
-      document.getElementById('btn-win-map').addEventListener('click', () => {
-        document.getElementById('modal-victory').classList.add('hidden');
-        showMapScreen();
-      });
+  // ===== 工具列事件 =====
+  document.getElementById('btn-back').onclick = () => { sfxTap(); backToMap(); };
+  document.getElementById('btn-undo').onclick = () => {
+    if (finished || history.length === 0) return;
+    sfxTap();
+    const last = history.pop();
+    board[last.idx] = last.prev;
+    notes[last.idx] = last.prevNotes;
+    selected = last.idx;
+    renderBoard();
+    renderNumpad();
+  };
+  document.getElementById('btn-erase').onclick = () => {
+    if (finished || selected < 0 || puzzle[selected] !== 0) return;
+    sfxTap();
+    board[selected] = 0;
+    notes[selected].clear();
+    renderBoard();
+    renderNumpad();
+  };
+  btnNote.onclick = () => {
+    noteMode = !noteMode;
+    sfxTap();
+    btnNote.classList.toggle('active', noteMode);
+  };
+  document.getElementById('btn-hint').onclick = () => {
+    if (finished) return;
+    const empties = [];
+    for (let i = 0; i < 81; i++) if (board[i] !== solution[i]) empties.push(i);
+    if (!empties.length) return;
+    const target = selected >= 0 && board[selected] !== solution[selected]
+      ? selected
+      : empties[Math.floor(Math.random() * empties.length)];
+    selected = target;
+    board[target] = solution[target];
+    notes[target].clear();
+    sfxCorrect();
+    renderBoard(target, 'pop-ok');
+    renderNumpad();
+    checkWin();
+  };
 
-      window.addEventListener('keydown', (e) => {
-        if (document.getElementById('game-screen').classList.contains('hidden') || game.isWon) return;
-        if (e.key >= '1' && e.key <= '9') inputNumber(Number(e.key));
-        else if (e.key === 'Backspace' || e.key === 'Delete') eraseCell();
-        else if (e.key.toLowerCase() === 'n') { game.notesMode = !game.notesMode; updateNotesUI(); }
-        else if (e.key.toLowerCase() === 'z' && (e.ctrlKey || e.metaKey)) { e.preventDefault(); undoMove(); }
-        else if (e.key === ' ') { e.preventDefault(); togglePause(); }
-      });
-
-      window.addEventListener('resize', () => {
-        if (!document.getElementById('map-screen').classList.contains('hidden')) renderMap();
-      });
-
-      // ============================================================
-      // 初始化
-      // ============================================================
-      function init() {
-        loadProgress();
-        try {
-          applyTheme(localStorage.getItem(THEME_KEY) === 'dark');
-          applySound(localStorage.getItem(SOUND_KEY) !== '0');
-        } catch (e) {
-          applyTheme(false);
-          applySound(true);
-        }
-        buildBoardDOM();
-        buildNumpadDOM();
-        showMapScreen();
-      }
-
-      window.addEventListener('load', init);
-    })();
-  </script>
+  renderMap();
+})();
+</script>
 </body>
 </html>
