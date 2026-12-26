@@ -27,7 +27,6 @@
     --wash-cinnabar-soft: #F3DFDC;
     --gold: #C8963E;
     --err: #B8423E;
-    --ok: #3B7A62;
   }
 
   * {
@@ -45,22 +44,8 @@
     background-color: var(--paper);
     color: var(--ink);
     font-family: 'Klee One', 'Noto Serif TC', 'Hiragino Maru Gothic ProN', 'PingFang TC', serif;
-    /* 2D 宣紙水墨淡彩背景 */
-    background-image:
-      radial-gradient(ellipse 75% 45% at 15% 8%, rgba(138, 179, 159, 0.22), transparent 65%),
-      radial-gradient(ellipse 65% 40% at 88% 12%, rgba(141, 169, 188, 0.22), transparent 65%),
-      radial-gradient(ellipse 80% 50% at 50% 95%, rgba(201, 152, 107, 0.18), transparent 70%),
-      radial-gradient(rgba(44, 38, 33, 0.03) 1px, transparent 0);
-    background-size: 100% 100%, 100% 100%, 100% 100%, 18px 18px;
   }
 
-  /* 統一 2D 手繪水墨邊框感 */
-  .ink-frame {
-    border: 2px solid var(--ink);
-    background: var(--paper-card);
-  }
-
-  /* 視圖切換 */
   .view {
     position: absolute;
     inset: 0;
@@ -72,11 +57,11 @@
   }
   .view.active { display: flex; }
 
-  /* ================= 地圖視圖 ================= */
+  /* ================= 榮耀之路式地圖視圖 ================= */
   .map-header {
     padding: calc(10px + env(safe-area-inset-top)) 14px 8px;
-    background: rgba(247, 241, 227, 0.94);
-    border-bottom: 1.5px solid var(--ink-faint);
+    background: rgba(247, 241, 227, 0.95);
+    border-bottom: 2px solid var(--ink);
     z-index: 10;
   }
   .map-title-row {
@@ -142,7 +127,6 @@
   }
   .icon-btn:active { transform: scale(0.92); }
 
-  /* 五大繪本區域快速跳轉列 */
   .zone-tabs {
     display: flex;
     gap: 6px;
@@ -174,80 +158,99 @@
     flex: 1;
     overflow-y: auto;
     -webkit-overflow-scrolling: touch;
-    padding: 16px 14px 48px;
     position: relative;
+    background: #EFE9DC;
   }
-  .zone-section {
+
+  .road-stage {
     position: relative;
-    margin-bottom: 20px;
-    padding: 14px 10px 18px;
-    border-radius: 18px;
-    border: 1.5px solid var(--ink-faint);
+    width: 100%;
     overflow: hidden;
   }
-  .zone-section.z1 { background: rgba(223, 236, 229, 0.55); }
-  .zone-section.z2 { background: rgba(225, 234, 239, 0.55); }
-  .zone-section.z3 { background: rgba(238, 229, 238, 0.55); }
-  .zone-section.z4 { background: rgba(244, 230, 214, 0.55); }
-  .zone-section.z5 { background: rgba(243, 223, 220, 0.58); }
 
-  .zone-banner {
-    display: flex;
-    align-items: baseline;
-    justify-content: space-between;
-    padding: 0 6px 12px;
-    border-bottom: 1.5px dashed rgba(44, 38, 33, 0.22);
-    margin-bottom: 14px;
+  .road-bg-svg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    display: block;
+    pointer-events: none;
+    z-index: 0;
   }
-  .zone-title {
+
+  .path-svg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    z-index: 1;
+  }
+
+  /* 區域交界地標條（榮耀之路里程碑感） */
+  .zone-milestone {
+    position: absolute;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    z-index: 4;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 5px 14px;
+    border-radius: 999px;
+    border: 2px solid var(--ink);
+    background: rgba(252, 248, 239, 0.96);
     font-family: 'Noto Serif TC', serif;
-    font-size: 16px;
+    font-size: 12.5px;
     font-weight: 700;
     letter-spacing: 0.06em;
+    white-space: nowrap;
   }
-  .zone-sub {
-    font-size: 12px;
-    color: var(--ink-soft);
+  .zone-milestone .dot {
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    border: 1.5px solid var(--ink);
   }
+  .zone-milestone.z1 .dot { background: var(--wash-jade); }
+  .zone-milestone.z2 .dot { background: var(--wash-mist); }
+  .zone-milestone.z3 .dot { background: var(--wash-plum); }
+  .zone-milestone.z4 .dot { background: var(--wash-ochre); }
+  .zone-milestone.z5 .dot { background: var(--wash-cinnabar); }
 
-  .nodes-grid {
-    display: grid;
-    grid-template-columns: repeat(5, 1fr);
-    gap: 12px 6px;
-    position: relative;
-    z-index: 2;
-  }
   .level-node {
+    position: absolute;
+    transform: translate(-50%, -50%);
     display: flex;
     flex-direction: column;
     align-items: center;
     gap: 3px;
     background: none;
     border: none;
-    padding: 2px 0;
+    padding: 0;
     cursor: pointer;
     font-family: inherit;
     color: var(--ink);
+    z-index: 3;
   }
   .node-circle {
-    width: 48px;
-    height: 48px;
+    width: 50px;
+    height: 50px;
     border-radius: 50%;
     border: 2px solid var(--ink);
-    background: var(--paper-card);
+    background: rgba(252, 248, 239, 0.96);
     display: flex;
     align-items: center;
     justify-content: center;
     font-size: 16px;
     font-weight: 700;
-    position: relative;
     transition: transform 0.1s ease;
   }
   .level-node:active .node-circle { transform: scale(0.9); }
-  .level-node.locked { opacity: 0.48; cursor: not-allowed; }
+  .level-node.locked { opacity: 0.6; cursor: not-allowed; }
   .level-node.locked .node-circle {
     border-style: dashed;
-    background: #EDE6D6;
+    background: rgba(235, 226, 207, 0.92);
     font-size: 13px;
   }
   .level-node.current .node-circle {
@@ -256,18 +259,15 @@
     border-width: 2.5px;
     animation: inkPulse 2s ease-in-out infinite;
   }
-  .level-node.cleared .node-circle {
-    background: #FFFFFF;
-  }
-  .zone-section.z1 .level-node.cleared .node-circle { border-color: #467862; }
-  .zone-section.z2 .level-node.cleared .node-circle { border-color: #496D85; }
-  .zone-section.z3 .level-node.cleared .node-circle { border-color: #725471; }
-  .zone-section.z4 .level-node.cleared .node-circle { border-color: #93643B; }
-  .zone-section.z5 .level-node.cleared .node-circle { border-color: #9C3E33; }
+  .level-node.z1.cleared .node-circle { background: var(--wash-jade-soft); border-color: #467862; }
+  .level-node.z2.cleared .node-circle { background: var(--wash-mist-soft); border-color: #496D85; }
+  .level-node.z3.cleared .node-circle { background: var(--wash-plum-soft); border-color: #725471; }
+  .level-node.z4.cleared .node-circle { background: var(--wash-ochre-soft); border-color: #93643B; }
+  .level-node.z5.cleared .node-circle { background: var(--wash-cinnabar-soft); border-color: #9C3E33; }
 
   @keyframes inkPulse {
     0%, 100% { transform: scale(1); }
-    50% { transform: scale(1.06); }
+    50% { transform: scale(1.08); }
   }
   .node-stars {
     font-size: 10px;
@@ -275,31 +275,44 @@
     color: var(--gold);
     height: 13px;
     line-height: 13px;
+    background: rgba(252, 248, 239, 0.88);
+    padding: 0 5px;
+    border-radius: 999px;
+    border: 1px solid rgba(44, 38, 33, 0.25);
   }
-  .node-stars .empty { color: rgba(44, 38, 33, 0.22); }
+  .node-stars .empty { color: rgba(44, 38, 33, 0.24); }
 
-  /* ================= 遊戲視圖 ================= */
+  .start-flag {
+    position: absolute;
+    bottom: 14px;
+    left: 50%;
+    transform: translateX(-50%);
+    padding: 4px 12px;
+    border-radius: 999px;
+    border: 1.5px solid var(--ink);
+    background: var(--paper-card);
+    font-size: 12px;
+    font-weight: 700;
+    z-index: 4;
+  }
+
+  /* ================= 遊戲視圖（直向） ================= */
   .game-header {
     padding: calc(10px + env(safe-area-inset-top)) 12px 6px;
     display: flex;
     align-items: center;
     justify-content: space-between;
     gap: 8px;
+    background: var(--paper);
   }
-  .header-center {
-    text-align: center;
-    flex: 1;
-  }
+  .header-center { text-align: center; flex: 1; }
   .level-badge {
     font-family: 'Noto Serif TC', serif;
     font-size: 16px;
     font-weight: 700;
     letter-spacing: 0.05em;
   }
-  .zone-tag {
-    font-size: 11px;
-    color: var(--ink-soft);
-  }
+  .zone-tag { font-size: 11px; color: var(--ink-soft); }
   .status-bar {
     display: flex;
     align-items: center;
@@ -308,25 +321,20 @@
     font-size: 12.5px;
     font-weight: 600;
     color: var(--ink-soft);
+    background: var(--paper);
   }
-  .status-stars {
-    display: inline-flex;
-    align-items: center;
-    gap: 4px;
-    color: var(--ink);
-  }
+  .status-stars { display: inline-flex; align-items: center; gap: 4px; color: var(--ink); }
   .status-stars .star-icon { color: var(--gold); font-size: 14px; }
   .status-stars .star-icon.off { color: rgba(44, 38, 33, 0.2); }
   .err-count.warn { color: var(--err); }
 
-  /* 棋盤 */
   .board-wrap {
     flex: 1;
     display: flex;
     align-items: center;
     justify-content: center;
     padding: 4px 12px;
-    position: relative;
+    background: var(--paper);
   }
   .board {
     width: 100%;
@@ -339,7 +347,6 @@
     border: 2.5px solid var(--ink);
     border-radius: 10px;
     overflow: hidden;
-    position: relative;
   }
   .cell {
     display: flex;
@@ -353,7 +360,6 @@
     cursor: pointer;
     background: transparent;
     color: var(--ink);
-    transition: background-color 0.08s ease;
   }
   .cell:nth-child(3n) { border-right: 2px solid var(--ink); }
   .cell:nth-child(9n) { border-right: none; }
@@ -361,7 +367,6 @@
   .cell.given {
     font-family: 'Noto Serif TC', serif;
     font-weight: 700;
-    color: var(--ink);
     background: rgba(239, 229, 206, 0.35);
   }
   .cell.user { color: #2D5F6E; }
@@ -400,12 +405,12 @@
     line-height: 1;
   }
 
-  /* 工具列 */
   .tools-row {
     display: grid;
     grid-template-columns: repeat(4, 1fr);
     gap: 8px;
     padding: 8px 12px 6px;
+    background: var(--paper);
   }
   .tool-btn {
     display: flex;
@@ -424,18 +429,15 @@
     cursor: pointer;
   }
   .tool-btn .ti { font-size: 16px; }
-  .tool-btn.active {
-    background: var(--wash-jade-soft);
-    border-color: #2D5F4B;
-  }
+  .tool-btn.active { background: var(--wash-jade-soft); border-color: #2D5F4B; }
   .tool-btn:active { transform: scale(0.95); }
 
-  /* 數字鍵盤 */
   .numpad {
     display: grid;
     grid-template-columns: repeat(9, 1fr);
     gap: 5px;
     padding: 6px 10px calc(12px + env(safe-area-inset-bottom));
+    background: var(--paper);
   }
   .num-btn {
     display: flex;
@@ -451,25 +453,11 @@
     font-size: 20px;
     font-weight: 700;
     cursor: pointer;
-    position: relative;
   }
-  .num-btn .rem {
-    font-family: 'Klee One', serif;
-    font-size: 10px;
-    font-weight: 600;
-    color: var(--ink-soft);
-    margin-top: 1px;
-  }
-  .num-btn.done {
-    opacity: 0.3;
-    border-style: dashed;
-  }
-  .num-btn:active {
-    background: var(--wash-ochre-soft);
-    transform: scale(0.93);
-  }
+  .num-btn .rem { font-family: 'Klee One', serif; font-size: 10px; font-weight: 600; color: var(--ink-soft); margin-top: 1px; }
+  .num-btn.done { opacity: 0.3; border-style: dashed; }
+  .num-btn:active { background: var(--wash-ochre-soft); transform: scale(0.93); }
 
-  /* 彈窗遮罩 */
   .modal-backdrop {
     position: fixed;
     inset: 0;
@@ -489,32 +477,12 @@
     border-radius: 20px;
     padding: 22px 18px 18px;
     text-align: center;
-    position: relative;
-    overflow: hidden;
   }
-  .modal-title {
-    font-family: 'Noto Serif TC', serif;
-    font-size: 22px;
-    font-weight: 700;
-    margin: 0 0 6px;
-  }
-  .modal-stars {
-    font-size: 36px;
-    margin: 8px 0 6px;
-    letter-spacing: 6px;
-    color: var(--gold);
-  }
+  .modal-title { font-family: 'Noto Serif TC', serif; font-size: 22px; font-weight: 700; margin: 0 0 6px; }
+  .modal-stars { font-size: 36px; margin: 8px 0 6px; letter-spacing: 6px; color: var(--gold); }
   .modal-stars .off { color: rgba(44, 38, 33, 0.18); }
-  .modal-desc {
-    font-size: 13.5px;
-    color: var(--ink-soft);
-    margin-bottom: 16px;
-    line-height: 1.5;
-  }
-  .modal-actions {
-    display: flex;
-    gap: 8px;
-  }
+  .modal-desc { font-size: 13.5px; color: var(--ink-soft); margin-bottom: 16px; line-height: 1.5; }
+  .modal-actions { display: flex; gap: 8px; }
   .btn-primary, .btn-secondary {
     flex: 1;
     padding: 10px 12px;
@@ -525,29 +493,17 @@
     font-weight: 700;
     cursor: pointer;
   }
-  .btn-primary {
-    background: var(--wash-jade-soft);
-    color: var(--ink);
-  }
-  .btn-secondary {
-    background: #FFFDF8;
-    color: var(--ink);
-  }
+  .btn-primary { background: var(--wash-jade-soft); color: var(--ink); }
+  .btn-secondary { background: #FFFDF8; color: var(--ink); }
 
-  /* 水墨花瓣慶祝畫布 */
-  #confetti-canvas {
-    position: fixed;
-    inset: 0;
-    pointer-events: none;
-    z-index: 60;
-  }
+  #confetti-canvas { position: fixed; inset: 0; pointer-events: none; z-index: 60; }
 </style>
 </head>
 <body>
 
 <canvas id="confetti-canvas"></canvas>
 
-<!-- 關卡地圖 -->
+<!-- 關卡地圖（榮耀之路式長條連續卷軸） -->
 <section id="view-map" class="view active">
   <header class="map-header">
     <div class="map-title-row">
@@ -559,7 +515,10 @@
     </div>
     <div class="zone-tabs" id="zone-tabs"></div>
   </header>
-  <main class="map-scroll" id="map-scroll"></main>
+
+  <main class="map-scroll" id="map-scroll">
+    <div class="road-stage" id="road-stage"></div>
+  </main>
 </section>
 
 <!-- 遊戲主頁（直向） -->
@@ -613,16 +572,14 @@
 
 <script>
 (() => {
-  // ===== 五大水墨童話繪本區域（共 100 關） =====
   const ZONES = [
-    { id: 'z1', name: '青嵐竹林', range: [1, 15], blanks: [34, 40], desc: '微風起步' },
-    { id: 'z2', name: '雲霧溪谷', range: [16, 35], blanks: [41, 46], desc: '輕巧推理' },
-    { id: 'z3', name: '暮梅山莊', range: [36, 60], blanks: [47, 51], desc: '大師試煉' },
-    { id: 'z4', name: '秋楓書院', range: [61, 85], blanks: [52, 55], desc: '專家領域' },
-    { id: 'z5', name: '赤焰繪卷', range: [86, 100], blanks: [56, 58], desc: '終局挑戰' }
+    { id: 'z1', name: '青嵐竹林', range: [1, 15], blanks: [34, 40], desc: '微風起步', bg: '#DFECE5', hill: '#8AB39F', hill2: '#6A9480' },
+    { id: 'z2', name: '雲霧溪谷', range: [16, 35], blanks: [41, 46], desc: '輕巧推理', bg: '#E1EAEF', hill: '#8DA9BC', hill2: '#6B889C' },
+    { id: 'z3', name: '暮梅山莊', range: [36, 60], blanks: [47, 51], desc: '大師試煉', bg: '#EEE5EE', hill: '#A98FA8', hill2: '#866D85' },
+    { id: 'z4', name: '秋楓書院', range: [61, 85], blanks: [52, 55], desc: '專家領域', bg: '#F4E6D6', hill: '#C9986B', hill2: '#A5764C' },
+    { id: 'z5', name: '赤焰繪卷', range: [86, 100], blanks: [56, 58], desc: '終局挑戰', bg: '#F3DFDC', hill: '#B85C50', hill2: '#924339' }
   ];
 
-  // ===== 維持與原版相容的 localStorage Key =====
   const SAVE_KEY = 'sudoku_100_campaign_save';
   const defaultSave = { unlocked: 1, stars: {}, bestTime: {}, sound: true };
   let save = { ...defaultSave };
@@ -635,7 +592,7 @@
     try { localStorage.setItem(SAVE_KEY, JSON.stringify(save)); } catch (e) {}
   }
 
-  // ===== 可愛水墨音效引擎（Web Audio API） =====
+  // ===== 可愛水墨音效引擎 =====
   let audioCtx = null;
   function ensureAudio() {
     if (!save.sound) return null;
@@ -647,7 +604,6 @@
     return audioCtx;
   }
 
-  // 點擊輕聲（小木魚感）
   function sfxTap() {
     const ctx = ensureAudio();
     if (!ctx) return;
@@ -663,13 +619,11 @@
     o.start(t); o.stop(t + 0.065);
   }
 
-  // 正確填入數字：可愛清脆雙音（叮咚～）
   function sfxCorrect() {
     const ctx = ensureAudio();
     if (!ctx) return;
     const t = ctx.currentTime;
-    const notes = [659.25, 987.77]; // E5 -> B5 柔和明亮五度
-    notes.forEach((freq, i) => {
+    [659.25, 987.77].forEach((freq, i) => {
       const o = ctx.createOscillator();
       const g = ctx.createGain();
       o.type = 'triangle';
@@ -683,7 +637,6 @@
     });
   }
 
-  // 錯誤填入數字：可愛低沉彈跳「噗喔～」
   function sfxWrong() {
     const ctx = ensureAudio();
     if (!ctx) return;
@@ -701,7 +654,6 @@
     o.start(t); o.stop(t + 0.34);
   }
 
-  // 寫筆記輕微沙沙聲
   function sfxNote() {
     const ctx = ensureAudio();
     if (!ctx) return;
@@ -717,13 +669,10 @@
     o.start(t); o.stop(t + 0.055);
   }
 
-  // 成功通關：活潑歡呼和弦 + 模擬拍手歡呼聲！
   function sfxCheerWin() {
     const ctx = ensureAudio();
     if (!ctx) return;
     const t = ctx.currentTime;
-
-    // 1. 快樂上行琶音旋律
     const melody = [523.25, 659.25, 783.99, 1046.5, 987.77, 1046.5];
     const times  = [0,      0.09,   0.18,   0.28,   0.42,   0.52];
     melody.forEach((freq, i) => {
@@ -739,16 +688,12 @@
       o.start(st); o.stop(st + 0.7);
     });
 
-    // 2. 可愛歡呼拍手聲（用濾波白噪音做出群眾歡呼與掌聲節奏）
-    const clapCount = 9;
     const bufSize = Math.floor(ctx.sampleRate * 0.09);
     const noiseBuf = ctx.createBuffer(1, bufSize, ctx.sampleRate);
     const data = noiseBuf.getChannelData(0);
-    for (let i = 0; i < bufSize; i++) {
-      data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (ctx.sampleRate * 0.022));
-    }
+    for (let i = 0; i < bufSize; i++) data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (ctx.sampleRate * 0.022));
 
-    for (let c = 0; c < clapCount; c++) {
+    for (let c = 0; c < 9; c++) {
       const src = ctx.createBufferSource();
       src.buffer = noiseBuf;
       const filter = ctx.createBiquadFilter();
@@ -763,13 +708,10 @@
       src.start(st);
     }
 
-    // 3. 歡呼「哇～耶！」上揚合聲
     const cheerBufSize = Math.floor(ctx.sampleRate * 0.9);
     const cheerBuf = ctx.createBuffer(1, cheerBufSize, ctx.sampleRate);
     const cd = cheerBuf.getChannelData(0);
-    for (let i = 0; i < cheerBufSize; i++) {
-      cd[i] = Math.random() * 2 - 1;
-    }
+    for (let i = 0; i < cheerBufSize; i++) cd[i] = Math.random() * 2 - 1;
     const cheerSrc = ctx.createBufferSource();
     cheerSrc.buffer = cheerBuf;
     const f1 = ctx.createBiquadFilter();
@@ -810,9 +752,7 @@
       ctx2d.clearRect(0, 0, canvas.width, canvas.height);
       let alive = 0;
       petals.forEach(p => {
-        p.x += p.vx;
-        p.y += p.vy;
-        p.rot += p.vr;
+        p.x += p.vx; p.y += p.vy; p.rot += p.vr;
         if (p.y < canvas.height + 20) alive++;
         ctx2d.save();
         ctx2d.translate(p.x, p.y);
@@ -829,7 +769,7 @@
     step();
   }
 
-  // ===== 固定種子產生器（Mulberry32） =====
+  // ===== 固定種子產生器 =====
   function mulberry32(a) {
     return function () {
       let t = (a += 0x6D2B79F5);
@@ -838,7 +778,6 @@
       return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
     };
   }
-
   function shuffle(arr, rand) {
     const a = arr.slice();
     for (let i = a.length - 1; i > 0; i--) {
@@ -847,38 +786,32 @@
     }
     return a;
   }
-
   function getZone(lv) {
     return ZONES.find(z => lv >= z.range[0] && lv <= z.range[1]) || ZONES[0];
   }
-
   function getBlanks(lv) {
     const z = getZone(lv);
     const ratio = (lv - z.range[0]) / Math.max(1, z.range[1] - z.range[0]);
     return Math.round(z.blanks[0] + ratio * (z.blanks[1] - z.blanks[0]));
   }
-
   function getStarThresholds(lv) {
     const b = getBlanks(lv);
     const s3 = Math.round(b * 4.5 + 30);
     const s2 = Math.round(s3 * 1.75);
-    return [s3, s2]; // <= s3: 3★, <= s2: 2★, else 1★
+    return [s3, s2];
   }
-
   function generateLevelPuzzle(lv) {
     const rand = mulberry32(lv * 2654435761 >>> 0);
     const base = [0, 1, 2];
     const rows = [].concat(...shuffle(base, rand).map(g => shuffle(base, rand).map(r => g * 3 + r)));
     const cols = [].concat(...shuffle(base, rand).map(g => shuffle(base, rand).map(c => g * 3 + c)));
     const nums = shuffle([1, 2, 3, 4, 5, 6, 7, 8, 9], rand);
-
     const sol = Array(81).fill(0);
     for (let r = 0; r < 9; r++) {
       for (let c = 0; c < 9; c++) {
         sol[r * 9 + c] = nums[(rows[r] * 3 + Math.floor(rows[r] / 3) + cols[c]) % 9];
       }
     }
-
     const puzzle = sol.slice();
     const blanks = getBlanks(lv);
     const order = shuffle(Array.from({ length: 81 }, (_, i) => i), rand);
@@ -886,25 +819,12 @@
     return { puzzle, solution: sol };
   }
 
-  // ===== 遊戲狀態 =====
-  let curLevel = 1;
-  let puzzle = [];
-  let solution = [];
-  let board = [];
-  let notes = [];
-  let history = [];
-  let selected = -1;
-  let noteMode = false;
-  let errors = 0;
-  let seconds = 0;
-  let timer = null;
-  let finished = false;
-
   // ===== DOM 參照 =====
   const viewMap = document.getElementById('view-map');
   const viewGame = document.getElementById('view-game');
   const zoneTabs = document.getElementById('zone-tabs');
   const mapScroll = document.getElementById('map-scroll');
+  const roadStage = document.getElementById('road-stage');
   const totalStarsEl = document.getElementById('total-stars');
   const boardEl = document.getElementById('board');
   const numpadEl = document.getElementById('numpad');
@@ -928,7 +848,6 @@
     btnSoundMap.textContent = icon;
     btnSoundGame.textContent = icon;
   }
-
   function toggleSound() {
     save.sound = !save.sound;
     persistSave();
@@ -938,14 +857,131 @@
   btnSoundMap.onclick = toggleSound;
   btnSoundGame.onclick = toggleSound;
 
-  // ===== 渲染地圖 =====
+  // ===== 建立無縫接軌的長條卡通水墨地形 SVG =====
+  function buildContinuousRoadBg(w, stageH, zoneBounds) {
+    const defs = ZONES.map((z, i) => {
+      const { topY, botY } = zoneBounds[i];
+      const nextBg = i < ZONES.length - 1 ? ZONES[i + 1].bg : z.bg;
+      const y1Pct = (topY / stageH) * 100;
+      const y2Pct = (botY / stageH) * 100;
+      return `
+        <linearGradient id="grad-${z.id}" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="${z.bg}" />
+          <stop offset="86%" stop-color="${z.bg}" />
+          <stop offset="100%" stop-color="${nextBg}" />
+        </linearGradient>
+      `;
+    }).join('');
+
+    const bands = ZONES.map((z, i) => {
+      const { topY, botY } = zoneBounds[i];
+      const h = botY - topY;
+      const midY = topY + h * 0.55;
+      // 每個區域各自有不同卡通水墨剪影，並在邊界做波浪交接
+      let propSvg = '';
+      if (z.id === 'z1') {
+        // 青嵐竹林：竹節與翠山
+        propSvg = `
+          <path d="M0 ${botY} Q110 ${midY} 220 ${botY - 40} T480 ${botY - 20} L480 ${botY + 90} L0 ${botY + 90} Z" fill="${z.hill}" opacity="0.45" />
+          <rect x="34" y="${topY + 60}" width="8" height="${h - 90}" fill="#5F8774" stroke="#2C2621" stroke-width="1.6" opacity="0.55" />
+          <rect x="436" y="${topY + 120}" width="8" height="${h - 150}" fill="#5F8774" stroke="#2C2621" stroke-width="1.6" opacity="0.55" />
+        `;
+      } else if (z.id === 'z2') {
+        // 雲霧溪谷：雙峰與溪流波紋
+        propSvg = `
+          <path d="M0 ${botY} Q135 ${topY + h * 0.35} 265 ${botY - 60} T480 ${botY - 30} L480 ${botY + 90} L0 ${botY + 90} Z" fill="${z.hill}" opacity="0.42" />
+          <path d="M120 ${topY + 140} Q240 ${topY + 110} 360 ${topY + 140}" fill="none" stroke="#FFFFFF" stroke-width="14" stroke-linecap="round" opacity="0.45" />
+        `;
+      } else if (z.id === 'z3') {
+        // 暮梅山莊：飛簷亭台輪廓與山坡
+        propSvg = `
+          <path d="M0 ${botY} Q150 ${midY - 30} 300 ${botY - 50} T480 ${botY - 15} L480 ${botY + 90} L0 ${botY + 90} Z" fill="${z.hill}" opacity="0.44" />
+          <path d="M40 ${topY + 150} Q95 ${topY + 112} 150 ${topY + 150} Z" fill="${z.hill2}" stroke="#2C2621" stroke-width="1.8" opacity="0.48" />
+        `;
+      } else if (z.id === 'z4') {
+        // 秋楓書院：暖秋丘陵與楓葉點綴
+        propSvg = `
+          <path d="M0 ${botY} Q120 ${midY} 240 ${botY - 70} T480 ${botY - 25} L480 ${botY + 90} L0 ${botY + 90} Z" fill="${z.hill}" opacity="0.44" />
+          <circle cx="420" cy="${topY + 190}" r="22" fill="#D97B54" opacity="0.38" />
+          <circle cx="58" cy="${topY + 340}" r="18" fill="#E0A95D" opacity="0.38" />
+        `;
+      } else {
+        // 赤焰繪卷：峰頂霞光與朱墨岩壁
+        propSvg = `
+          <path d="M0 ${botY} Q160 ${midY - 60} 320 ${botY - 80} T480 ${botY - 40} L480 ${botY + 90} L0 ${botY + 90} Z" fill="${z.hill}" opacity="0.45" />
+          <circle cx="385" cy="${topY + 160}" r="42" fill="#F2B880" opacity="0.45" />
+        `;
+      }
+
+      return `
+        <rect x="0" y="${topY}" width="480" height="${h + 40}" fill="url(#grad-${z.id})" />
+        ${propSvg}
+        <line x1="0" y1="${topY}" x2="480" y2="${topY}" stroke="rgba(44,38,33,0.22)" stroke-width="2" stroke-dasharray="8 8" />
+      `;
+    }).join('');
+
+    return `
+      <svg class="road-bg-svg" viewBox="0 0 480 ${stageH}" preserveAspectRatio="none" aria-hidden="true">
+        <defs>${defs}</defs>
+        ${bands}
+      </svg>
+    `;
+  }
+
+  // ===== 渲染榮耀之路 100 關地圖 =====
   function renderMap() {
     updateSoundIcons();
     const total = Object.values(save.stars).reduce((a, b) => a + b, 0);
     totalStarsEl.textContent = total;
 
     zoneTabs.innerHTML = '';
-    mapScroll.innerHTML = '';
+    const stepY = 98;
+    const stageH = 100 * stepY + 180;
+    roadStage.style.height = `${stageH}px`;
+
+    const coords = {};
+    for (let lv = 1; lv <= 100; lv++) {
+      const y = stageH - 76 - (lv - 1) * stepY;
+      const xPct = 50 + Math.sin((lv - 1) * 0.85) * 28;
+      coords[lv] = { xPct, y };
+    }
+
+    // 計算五大區域在長條圖上的起訖高度（無縫接軌）
+    const zoneBounds = ZONES.map((z, i) => {
+      const botY = i === 0 ? stageH : Math.round((coords[z.range[0]].y + coords[z.range[0] - 1].y) / 2);
+      const topY = i === ZONES.length - 1 ? 0 : Math.round((coords[z.range[1]].y + coords[z.range[1] + 1].y) / 2);
+      return { topY, botY };
+    });
+
+    const w = 480;
+    let pathD = '';
+    for (let lv = 1; lv < 100; lv++) {
+      const a = coords[lv], b = coords[lv + 1];
+      const ax = (a.xPct / 100) * w, ay = a.y;
+      const bx = (b.xPct / 100) * w, by = b.y;
+      const cy = (ay + by) / 2;
+      pathD += (lv === 1 ? `M ${ax} ${ay} ` : '') + `Q ${(ax + bx) / 2} ${cy} ${bx} ${by} `;
+    }
+
+    const milestonesHtml = ZONES.map((z, i) => {
+      const yPos = i === 0 ? stageH - 26 : zoneBounds[i].botY;
+      return `
+        <div class="zone-milestone ${z.id}" id="zone-${z.id}" style="top:${yPos}px;">
+          <span class="dot"></span>
+          <span>${z.name} · ${z.range[0]}–${z.range[1]}</span>
+        </div>
+      `;
+    }).join('');
+
+    roadStage.innerHTML = `
+      ${buildContinuousRoadBg(w, stageH, zoneBounds)}
+      <svg class="path-svg" viewBox="0 0 ${w} ${stageH}" preserveAspectRatio="none">
+        <path d="${pathD}" fill="none" stroke="#FCF8EF" stroke-width="12" stroke-linecap="round" opacity="0.65" />
+        <path d="${pathD}" fill="none" stroke="rgba(44,38,33,0.45)" stroke-width="4.5" stroke-linecap="round" stroke-dasharray="10 9" />
+      </svg>
+      ${milestonesHtml}
+      <div class="start-flag">起點 · 榮耀之路</div>
+    `;
 
     ZONES.forEach(z => {
       const tab = document.createElement('button');
@@ -953,59 +989,48 @@
       tab.textContent = `${z.name} ${z.range[0]}-${z.range[1]}`;
       tab.onclick = () => {
         sfxTap();
-        const el = document.getElementById(`zone-${z.id}`);
-        if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        const targetY = Math.max(0, coords[z.range[0]].y - mapScroll.clientHeight * 0.55);
+        mapScroll.scrollTo({ top: targetY, behavior: 'smooth' });
       };
       zoneTabs.appendChild(tab);
-
-      const sec = document.createElement('section');
-      sec.className = `zone-section ${z.id}`;
-      sec.id = `zone-${z.id}`;
-      sec.innerHTML = `
-        <div class="zone-banner">
-          <div class="zone-title">${z.name}</div>
-          <div class="zone-sub">第 ${z.range[0]}–${z.range[1]} 關・${z.desc}</div>
-        </div>
-        <div class="nodes-grid"></div>
-      `;
-      const grid = sec.querySelector('.nodes-grid');
-      for (let lv = z.range[0]; lv <= z.range[1]; lv++) {
-        const locked = lv > save.unlocked;
-        const st = save.stars[lv] || 0;
-        const isCurrent = lv === save.unlocked;
-        const btn = document.createElement('button');
-        btn.className = `level-node ${locked ? 'locked' : ''} ${st > 0 ? 'cleared' : ''} ${isCurrent ? 'current' : ''}`;
-        const starsHtml = locked ? '' : [1, 2, 3].map(i => `<span class="${i <= st ? '' : 'empty'}">★</span>`).join('');
-        btn.innerHTML = `
-          <div class="node-circle">${locked ? '鎖' : lv}</div>
-          <div class="node-stars">${starsHtml}</div>
-        `;
-        if (!locked) {
-          btn.onclick = () => {
-            sfxTap();
-            startLevel(lv);
-          };
-        }
-        grid.appendChild(btn);
-      }
-      mapScroll.appendChild(sec);
     });
+
+    for (let lv = 1; lv <= 100; lv++) {
+      const z = getZone(lv);
+      const locked = lv > save.unlocked;
+      const st = save.stars[lv] || 0;
+      const isCurrent = lv === save.unlocked;
+      const { xPct, y } = coords[lv];
+
+      const btn = document.createElement('button');
+      btn.className = `level-node ${z.id} ${locked ? 'locked' : ''} ${st > 0 ? 'cleared' : ''} ${isCurrent ? 'current' : ''}`;
+      btn.style.left = `${xPct}%`;
+      btn.style.top = `${y}px`;
+      const starsHtml = locked ? '' : [1, 2, 3].map(i => `<span class="${i <= st ? '' : 'empty'}">★</span>`).join('');
+      btn.innerHTML = `
+        <div class="node-circle">${locked ? '鎖' : lv}</div>
+        <div class="node-stars">${starsHtml}</div>
+      `;
+      if (!locked) {
+        btn.onclick = () => { sfxTap(); startLevel(lv); };
+      }
+      roadStage.appendChild(btn);
+    }
+
+    const curY = coords[Math.min(100, save.unlocked)].y;
+    mapScroll.scrollTop = Math.max(0, curY - mapScroll.clientHeight * 0.65);
   }
 
-  // ===== 開始關卡 =====
+  // ===== 遊戲邏輯 =====
+  let curLevel = 1, puzzle = [], solution = [], board = [], notes = [], history = [];
+  let selected = -1, noteMode = false, errors = 0, seconds = 0, timer = null, finished = false;
+
   function startLevel(lv) {
     curLevel = lv;
     const data = generateLevelPuzzle(lv);
-    puzzle = data.puzzle;
-    solution = data.solution;
-    board = puzzle.slice();
+    puzzle = data.puzzle; solution = data.solution; board = puzzle.slice();
     notes = Array.from({ length: 81 }, () => new Set());
-    history = [];
-    selected = -1;
-    noteMode = false;
-    errors = 0;
-    seconds = 0;
-    finished = false;
+    history = []; selected = -1; noteMode = false; errors = 0; seconds = 0; finished = false;
     btnNote.classList.remove('active');
 
     const z = getZone(lv);
@@ -1015,44 +1040,27 @@
     viewGame.classList.add('active');
     modal.classList.remove('show');
 
-    renderBoard();
-    renderNumpad();
-    updateHUD();
-
+    renderBoard(); renderNumpad(); updateHUD();
     if (timer) clearInterval(timer);
-    timer = setInterval(() => {
-      if (!finished) {
-        seconds++;
-        updateHUD();
-      }
-    }, 1000);
+    timer = setInterval(() => { if (!finished) { seconds++; updateHUD(); } }, 1000);
   }
 
   function formatTime(s) {
-    const m = String(Math.floor(s / 60)).padStart(2, '0');
-    const sec = String(s % 60).padStart(2, '0');
-    return `${m}:${sec}`;
+    return `${String(Math.floor(s / 60)).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`;
   }
-
   function getCurrentEarnedStars() {
     const [s3, s2] = getStarThresholds(curLevel);
-    if (seconds <= s3) return 3;
-    if (seconds <= s2) return 2;
-    return 1;
+    return seconds <= s3 ? 3 : seconds <= s2 ? 2 : 1;
   }
-
   function updateHUD() {
     hudTime.textContent = `⏱ ${formatTime(seconds)}`;
     hudErr.textContent = `失誤 ${errors}/3`;
     hudErr.classList.toggle('warn', errors >= 2);
     const [s3, s2] = getStarThresholds(curLevel);
     const curS = getCurrentEarnedStars();
-    const icons = hudStars.querySelectorAll('.star-icon');
-    icons.forEach((el, idx) => el.classList.toggle('off', idx + 1 > curS));
+    hudStars.querySelectorAll('.star-icon').forEach((el, idx) => el.classList.toggle('off', idx + 1 > curS));
     const nextEl = document.getElementById('hud-next-star');
-    if (curS === 3) nextEl.textContent = `(${formatTime(Math.max(0, s3 - seconds))})`;
-    else if (curS === 2) nextEl.textContent = `(${formatTime(Math.max(0, s2 - seconds))})`;
-    else nextEl.textContent = '';
+    nextEl.textContent = curS === 3 ? `(${formatTime(Math.max(0, s3 - seconds))})` : curS === 2 ? `(${formatTime(Math.max(0, s2 - seconds))})` : '';
   }
 
   function renderBoard(animIdx = -1, animType = '') {
@@ -1063,10 +1071,7 @@
     const selVal = selected >= 0 ? board[selected] : 0;
 
     for (let i = 0; i < 81; i++) {
-      const r = Math.floor(i / 9);
-      const c = i % 9;
-      const b = Math.floor(r / 3) * 3 + Math.floor(c / 3);
-      const val = board[i];
+      const r = Math.floor(i / 9), c = i % 9, b = Math.floor(r / 3) * 3 + Math.floor(c / 3), val = board[i];
       const cell = document.createElement('div');
       const cls = ['cell'];
       if (r === 2 || r === 5) cls.push('b-thick');
@@ -1079,9 +1084,8 @@
       if (i === animIdx && animType) cls.push(animType);
       cell.className = cls.join(' ');
 
-      if (val !== 0) {
-        cell.textContent = val;
-      } else if (notes[i].size > 0) {
+      if (val !== 0) cell.textContent = val;
+      else if (notes[i].size > 0) {
         const ng = document.createElement('div');
         ng.className = 'notes-grid';
         for (let n = 1; n <= 9; n++) {
@@ -1091,12 +1095,7 @@
         }
         cell.appendChild(ng);
       }
-
-      cell.onclick = () => {
-        selected = i;
-        sfxTap();
-        renderBoard();
-      };
+      cell.onclick = () => { selected = i; sfxTap(); renderBoard(); };
       boardEl.appendChild(cell);
     }
   }
@@ -1104,8 +1103,7 @@
   function renderNumpad() {
     numpadEl.innerHTML = '';
     for (let n = 1; n <= 9; n++) {
-      const count = board.filter((v, i) => v === n && v === solution[i]).length;
-      const rem = 9 - count;
+      const rem = 9 - board.filter((v, i) => v === n && v === solution[i]).length;
       const btn = document.createElement('button');
       btn.className = `num-btn ${rem <= 0 ? 'done' : ''}`;
       btn.innerHTML = `${n}<span class="rem">${rem}</span>`;
@@ -1116,64 +1114,38 @@
 
   function inputNum(n) {
     if (finished || selected < 0 || puzzle[selected] !== 0) return;
-
     if (noteMode) {
       sfxNote();
-      if (notes[selected].has(n)) notes[selected].delete(n);
-      else notes[selected].add(n);
-      renderBoard();
-      return;
+      if (notes[selected].has(n)) notes[selected].delete(n); else notes[selected].add(n);
+      renderBoard(); return;
     }
-
     if (board[selected] === n) return;
     history.push({ idx: selected, prev: board[selected], prevNotes: new Set(notes[selected]) });
-    board[selected] = n;
-    notes[selected].clear();
+    board[selected] = n; notes[selected].clear();
 
     if (n === solution[selected]) {
       sfxCorrect();
-      // 自動清除同列/同行/同宮的該筆記
       const sr = Math.floor(selected / 9), sc = selected % 9;
       for (let i = 0; i < 81; i++) {
         const r = Math.floor(i / 9), c = i % 9;
-        if (r === sr || c === sc || (Math.floor(r / 3) === Math.floor(sr / 3) && Math.floor(c / 3) === Math.floor(sc / 3))) {
-          notes[i].delete(n);
-        }
+        if (r === sr || c === sc || (Math.floor(r / 3) === Math.floor(sr / 3) && Math.floor(c / 3) === Math.floor(sc / 3))) notes[i].delete(n);
       }
-      renderBoard(selected, 'pop-ok');
-      renderNumpad();
-      checkWin();
+      renderBoard(selected, 'pop-ok'); renderNumpad(); checkWin();
     } else {
-      sfxWrong();
-      errors++;
-      updateHUD();
-      renderBoard(selected, 'pop-err');
-      if (errors >= 3) {
-        finished = true;
-        clearInterval(timer);
-        setTimeout(showFailModal, 300);
-      }
+      sfxWrong(); errors++; updateHUD(); renderBoard(selected, 'pop-err');
+      if (errors >= 3) { finished = true; clearInterval(timer); setTimeout(showFailModal, 300); }
     }
   }
 
   function checkWin() {
-    for (let i = 0; i < 81; i++) {
-      if (board[i] !== solution[i]) return;
-    }
-    finished = true;
-    clearInterval(timer);
+    for (let i = 0; i < 81; i++) if (board[i] !== solution[i]) return;
+    finished = true; clearInterval(timer);
     const earned = getCurrentEarnedStars();
     save.stars[curLevel] = Math.max(save.stars[curLevel] || 0, earned);
-    if (!save.bestTime[curLevel] || seconds < save.bestTime[curLevel]) {
-      save.bestTime[curLevel] = seconds;
-    }
-    if (curLevel >= save.unlocked && curLevel < 100) {
-      save.unlocked = curLevel + 1;
-    }
+    if (!save.bestTime[curLevel] || seconds < save.bestTime[curLevel]) save.bestTime[curLevel] = seconds;
+    if (curLevel >= save.unlocked && curLevel < 100) save.unlocked = curLevel + 1;
     persistSave();
-
-    sfxCheerWin();
-    launchPetals();
+    sfxCheerWin(); launchPetals();
     setTimeout(() => showWinModal(earned), 260);
   }
 
@@ -1181,10 +1153,8 @@
     modalTitle.textContent = curLevel === 100 ? '全書通關！' : `第 ${curLevel} 關完成！`;
     modalStars.innerHTML = [1, 2, 3].map(i => `<span class="${i <= earned ? '' : 'off'}">★</span>`).join('');
     modalDesc.textContent = `通關時間 ${formatTime(seconds)}・最佳紀錄 ${formatTime(save.bestTime[curLevel])}`;
-    modalLeft.textContent = '回地圖';
-    modalRight.textContent = curLevel < 100 ? '下一關' : '再玩一次';
-    modalLeft.onclick = backToMap;
-    modalRight.onclick = () => startLevel(curLevel < 100 ? curLevel + 1 : 100);
+    modalLeft.textContent = '回地圖'; modalRight.textContent = curLevel < 100 ? '下一關' : '再玩一次';
+    modalLeft.onclick = backToMap; modalRight.onclick = () => startLevel(curLevel < 100 ? curLevel + 1 : 100);
     modal.classList.add('show');
   }
 
@@ -1192,10 +1162,8 @@
     modalTitle.textContent = '墨水暈開啦';
     modalStars.innerHTML = '<span class="off">★★★</span>';
     modalDesc.textContent = '失誤已達 3 次，再試一次一定能過關！';
-    modalLeft.textContent = '回地圖';
-    modalRight.textContent = '重新挑戰';
-    modalLeft.onclick = backToMap;
-    modalRight.onclick = () => startLevel(curLevel);
+    modalLeft.textContent = '回地圖'; modalRight.textContent = '重新挑戰';
+    modalLeft.onclick = backToMap; modalRight.onclick = () => startLevel(curLevel);
     modal.classList.add('show');
   }
 
@@ -1207,46 +1175,27 @@
     renderMap();
   }
 
-  // ===== 工具列事件 =====
   document.getElementById('btn-back').onclick = () => { sfxTap(); backToMap(); };
   document.getElementById('btn-undo').onclick = () => {
-    if (finished || history.length === 0) return;
+    if (finished || !history.length) return;
     sfxTap();
     const last = history.pop();
-    board[last.idx] = last.prev;
-    notes[last.idx] = last.prevNotes;
-    selected = last.idx;
-    renderBoard();
-    renderNumpad();
+    board[last.idx] = last.prev; notes[last.idx] = last.prevNotes; selected = last.idx;
+    renderBoard(); renderNumpad();
   };
   document.getElementById('btn-erase').onclick = () => {
     if (finished || selected < 0 || puzzle[selected] !== 0) return;
-    sfxTap();
-    board[selected] = 0;
-    notes[selected].clear();
-    renderBoard();
-    renderNumpad();
+    sfxTap(); board[selected] = 0; notes[selected].clear(); renderBoard(); renderNumpad();
   };
-  btnNote.onclick = () => {
-    noteMode = !noteMode;
-    sfxTap();
-    btnNote.classList.toggle('active', noteMode);
-  };
+  btnNote.onclick = () => { noteMode = !noteMode; sfxTap(); btnNote.classList.toggle('active', noteMode); };
   document.getElementById('btn-hint').onclick = () => {
     if (finished) return;
     const empties = [];
     for (let i = 0; i < 81; i++) if (board[i] !== solution[i]) empties.push(i);
     if (!empties.length) return;
-    const target = selected >= 0 && board[selected] !== solution[selected]
-      ? selected
-      : empties[Math.floor(Math.random() * empties.length)];
-    selected = target;
-    board[target] = solution[target];
-    notes[target].clear();
-    sfxCorrect();
-    renderBoard(target, 'pop-ok');
-    renderNumpad();
-    checkWin();
+    const target = selected >= 0 && board[selected] !== solution[selected] ? selected : empties[Math.floor(Math.random() * empties.length)];
+    selected = target; board[target] = solution[target]; notes[target].clear();
+    sfxCorrect(); renderBoard(target, 'pop-ok'); renderNumpad(); checkWin();
   };
 
   renderMap();
